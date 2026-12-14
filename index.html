@@ -679,7 +679,7 @@ const store={get(k,d){try{const v=localStorage.getItem('bachata.'+k);return v===
 const nl=(navigator.language||'es').slice(0,2);let lang=store.get('lang',UI[nl]?nl:'es');if(!UI[lang])lang='es';
 const U=()=>UI[lang],tx=(f,k)=>lang==='es'?f[k]:TR[lang][(f.base||f).oi][k==='d'?0:1],pht0=(f,i)=>lang==='es'?f.ph[i][2]:TR[lang][(f.base||f).oi][2][i],inPh=(l,p)=>(l||[]).some(w=>w[0]>=p[0]-.5&&w[0]<p[1]),
   pht=(f,i)=>{if(!f.base)return pht0(f,i);const p=f.ph[i],u=U();return inPh(f.waves,p)?u.shw[f.waves.find(w=>w[0]>=p[0]-.5&&w[0]<p[1])[2]]:inPh(f.ws,p)?u.shf:inPh(f.hips,p)?pht0(f,i):u.shb};
-let fi=clamp(store.get('fig',1),0,FIGS.length-1),speed=store.get('speed',.7),playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,lastBeat=-1,ac=null,snd=1;
+let fi=clamp(store.get('fig',1),0,FIGS.length-1),speed=store.get('speed',.7),playing=true,lastBeat=-1,ac=null,snd=4;
 /* modo sombra: la misma figura con él detrás, los dos mirando al mismo lado y con el mismo pie */
 /* sombra: él no va centrado detrás, sino medio cuerpo hacia la izquierda de ella; su muslo derecho roza por fuera la pierna izquierda de ella y las pelvis no quedan enfrentadas */
 function shadow(f){const HL=['p',-.17,1,.04],HR=['p',.17,1,.04],hl=['l',-.17,1,.04],hr=['l',.17,1,.04];
@@ -687,6 +687,8 @@ function shadow(f){const HL=['p',-.17,1,.04],HR=['p',.17,1,.04],hl=['l',-.17,1,.
 let sombra=store.get('sombra',false);
 /* primero las figuras en verde (las fuentes coinciden), luego las probables y al final las interpretaciones; dentro de cada grupo se conserva el orden de la clase */
 FIGS.forEach((f,i)=>f.oi=i);FIGS.sort((a,b)=>({std:0,prob:1,int:2})[a.c]-({std:0,prob:1,int:2})[b.c]||a.oi-b.oi);
+/* arranque: siempre el paso Madrid, en marcha y con la primera bachata (suena al primer toque, que es cuando el navegador lo permite) */
+fi=Math.max(0,FIGS.findIndex(f=>/Madrid/.test(f.nm)));
 FIGS.forEach(f=>{prep(f);if(f.sh){f.alt=shadow(f);prep(f.alt)}});
 function ctrStep(){const e=$('steps').querySelector('[aria-current=true]'),p=$('steps');if(e&&p.scrollWidth>p.clientWidth)p.scrollLeft=e.offsetLeft-p.offsetLeft-(p.clientWidth-e.offsetWidth)/2}
 function steps(){$('steps').innerHTML=FIGS.map((f,i)=>`<button type="button" data-i="${i}"><span>${f.nm}</span><small>${f.n} ${U().t}</small><i class="dot c-${f.c}" title="${U().cert[f.c]}"></i></button>`).join('')}
@@ -759,7 +761,7 @@ $('pos').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!
 $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(+b.dataset.v)});
 $('pfig').addEventListener('click',()=>{pick(fi-1);draw()});$('nfig').addEventListener('click',()=>{pick(fi+1);draw()});
 /* el clic del ritmo viene activado; el navegador solo deja sonar tras el primer toque o tecla, así que el audio se arranca ahí */
-const wake=()=>{if(snd&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){snd=0;sndLabel()}}if(ac&&ac.state==='suspended')ac.resume()};
+const wake=()=>{mus();if(snd&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){snd=0;sndLabel()}}if(ac&&ac.state==='suspended')ac.resume()};
 for(const ev of ['pointerdown','keydown','touchstart'])window.addEventListener(ev,wake,{passive:true});
 $('snd').addEventListener('click',()=>{snd=(snd+1)%(4+MUS.length);if(snd&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){snd=0}}if(ac&&ac.state==='suspended')ac.resume();sndLabel();mus()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
