@@ -51,6 +51,7 @@ h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margi
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fbeef0}
 .hud .nm{font:800 clamp(22px,3vw,30px)/1.05 Sora,sans-serif;letter-spacing:-.02em}
+.hud .hint{font:500 11px/1.3 Inter,sans-serif;opacity:.72;margin-top:5px;letter-spacing:.02em}
 .hud .bt{text-align:right;font:800 clamp(40px,6vw,64px)/.9 Sora,sans-serif;color:var(--coral)}
 .hud .bt span{display:block;font:600 14px Inter,sans-serif;color:#fbeef0;opacity:.85;margin-top:4px}
 .ph{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 12px;background:linear-gradient(transparent,rgba(16,4,9,.85) 40%);color:#fbeef0;font-size:15px;pointer-events:none;min-height:46px}
@@ -139,7 +140,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <section>
 <div class="stage" id="stage">
 <canvas id="cv" aria-label="Animación de la figura"></canvas>
-<div class="hud"><div class="nm" id="hname"></div><div class="bt num" id="hbeat"></div></div>
+<div class="hud"><div><div class="nm" id="hname"></div><div class="hint" id="hint"></div></div><div class="bt num" id="hbeat"></div></div>
 <div class="ph" id="hph"></div>
 </div>
 <div class="counts" id="counts"></div>
@@ -696,7 +697,7 @@ function setLang(l){lang=l;store.set('lang',l);const u=U();document.documentElem
   $('prev').textContent=u.prev;$('next').textContent=u.next;$('prev').title=u.prev;$('next').title=u.next;$('lspeed').textContent=u.speed;$('lcam').textContent=u.cam;$('lpos').textContent=u.pos;document.querySelectorAll('#pos button').forEach((b,i)=>b.textContent=u.poss[i]);$('breal').textContent=u.real;$('pfig').textContent=u.pfig;$('nfig').textContent=u.nfig;
   document.querySelectorAll('#views button').forEach((b,i)=>b.textContent=u.views[i]);document.querySelectorAll('#key span').forEach((e,i)=>e.lastChild.textContent=u.key[i]);
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));$('langs').setAttribute('aria-label',u.lang);$('steps').setAttribute('aria-label',u.steps);$('scrub').setAttribute('aria-label',u.scrub);cv.setAttribute('aria-label',u.canvas);
-  steps();sndLabel();setPlay(playing);if(fig){const k=t;pick(fi);t=k;ui();draw()}}
+  $('hint').textContent=({es:'↻ Arrastra para girar la vista',en:'↻ Drag to turn the view',de:'↻ Ziehen, um die Ansicht zu drehen',pl:'↻ Przeciągnij, aby obrócić widok',it:'↻ Trascina per ruotare la vista'})[l];steps();sndLabel();setPlay(playing);if(fig){const k=t;pick(fi);t=k;ui();draw()}}
 function beatLabel(i){const b=i%8;return`<span>${b+1}</span>${b===3||b===7?'<i>tap</i>':'<i>&nbsp;</i>'}`}
 function pick(i){fi=(i+FIGS.length)%FIGS.length;fig=FIGS[fi];const hasAlt=!!fig.alt;if(sombra&&hasAlt)fig=fig.alt;
   document.querySelectorAll('#pos button').forEach(b=>{b.disabled=!hasAlt;b.setAttribute('aria-pressed',String((+b.dataset.p===1)===!!fig.par))});t=0;lastBeat=-1;store.set('fig',fi);
@@ -781,7 +782,7 @@ let wl=null;const awake=()=>{try{if(playing&&document.visibilityState==='visible
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing){setPlay(false);awake()}}else prevT=performance.now()});
 $('play').addEventListener('click',awake);window.addEventListener('pointerdown',awake,{passive:true});
 $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
-setSpeed(speed);setView(1);setLang(lang);pick(fi);setPlay(playing);size();requestAnimationFrame(loop);
+setSpeed(speed);setView(1);setLang(lang);pick(fi);setView(1);setPlay(playing);size();requestAnimationFrame(loop);
 }
 </script>
 </body>
