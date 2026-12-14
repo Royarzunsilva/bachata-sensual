@@ -2,7 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c0710">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bachata">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Pasos de bachata</title>
 <meta name="claude:search" content="Animated bachata step trainer: two jointed stick-figure dancers, a lead and a follow, perform each figure of a class list (70, enchufa, enrolla, lanzamiento, cruce de brazos, onda) counted 1-2-3-tap. Pick a step, play, pause, slow it down, step count by count and orbit the camera around the dance floor. A dark wine stage with an ivory and a coral dancer, like a choreographer's notation card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,15 +30,15 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:Sora,Inter,sans-serif}
-.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.top{padding-top:clamp(20px,3vw,36px);padding-bottom:14px;max-width:1320px;margin:0 auto}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left));padding-right:max(4vw,16px,env(safe-area-inset-right))}
+.top{padding-top:calc(clamp(20px,3vw,36px) + env(safe-area-inset-top));padding-bottom:14px;max-width:1320px;margin:0 auto}
 h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
 .top p{margin:0;max-width:68ch;color:var(--mute)}
 .top{position:relative}
 .langs{float:right;margin:4px 0 8px 12px}
 .langs button{min-height:44px;min-width:48px;padding:0 10px;font-weight:600}
 .top b{color:var(--ink);font-weight:600}
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;max-width:1320px;margin:0 auto;padding-bottom:48px;align-items:start}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;max-width:1320px;margin:0 auto;padding-bottom:calc(48px + env(safe-area-inset-bottom));align-items:start}
 .steps{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
 .steps button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:500 15px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}
 .steps button:hover{background:var(--panel)}
@@ -84,6 +92,39 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:600px){.counts{grid-template-columns:repeat(8,minmax(0,1fr))}.counts button.blk{margin-left:0}.stage{height:min(62vh,420px)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .seg button:disabled{opacity:.38;cursor:default}
+/* móvil: sin zoom por doble toque ni selección de texto en los mandos; el escenario no abre el menú de pulsación larga */
+button,input[type=range]{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:600px){
+ h1{font-size:28px}
+ .langs{float:none;display:flex;margin:0 0 10px}
+ .langs button{flex:1 1 0;min-width:0}
+ .top{padding-bottom:8px}
+ /* la explicación se pliega a dos líneas; se abre al tocarla */
+ #intro{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;cursor:pointer;font-size:14px}
+ #intro.open{display:block}
+ #intro:not(.open)::after{content:''}
+ /* las figuras pasan a una tira deslizable encima del escenario */
+ .app{gap:10px}
+ .steps{order:0;display:flex;flex-direction:row;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(-1*max(4vw,16px));padding:2px max(4vw,16px) 4px}
+ .steps::-webkit-scrollbar{display:none}
+ .steps button{flex:none;scroll-snap-align:center;border-color:var(--line);border-radius:999px;padding:8px 14px;white-space:nowrap}
+ .steps button .dot{margin-left:0}
+ .stage{height:min(50vh,420px);height:min(50svh,420px)}
+ .counts{margin-top:8px}
+ .ctrl{gap:6px;margin-top:8px}
+ .ctrl>button{flex:1 1 0;padding:0 8px;min-height:48px}
+ #play{min-width:0;flex:1.3 1 0}
+ input[type=range]{flex:1 1 100%}
+ .ctrl .grp{flex:1 1 100%;flex-wrap:nowrap}
+ .ctrl .grp .lab{flex:none;width:5.2em}
+ .ctrl .grp .seg{flex:1;display:flex}
+ .ctrl .grp .seg button{flex:1 1 auto;padding:0 6px;font-size:13.5px;line-height:1.15;min-height:46px;white-space:normal}
+ .info h2{font-size:24px}
+}
+/* móvil apaisado: el escenario cabe entero en pantalla */
+@media(max-height:500px) and (orientation:landscape){.stage{height:max(220px,80vh);height:max(220px,80svh)}.top{padding-top:10px}h1{font-size:24px}#intro{display:none}}
 </style>
 </head>
 <body>
@@ -647,6 +688,7 @@ let sombra=store.get('sombra',false);
 /* primero las figuras en verde (las fuentes coinciden), luego las probables y al final las interpretaciones; dentro de cada grupo se conserva el orden de la clase */
 FIGS.forEach((f,i)=>f.oi=i);FIGS.sort((a,b)=>({std:0,prob:1,int:2})[a.c]-({std:0,prob:1,int:2})[b.c]||a.oi-b.oi);
 FIGS.forEach(f=>{prep(f);if(f.sh){f.alt=shadow(f);prep(f.alt)}});
+function ctrStep(){const e=$('steps').querySelector('[aria-current=true]'),p=$('steps');if(e&&p.scrollWidth>p.clientWidth)p.scrollLeft=e.offsetLeft-p.offsetLeft-(p.clientWidth-e.offsetWidth)/2}
 function steps(){$('steps').innerHTML=FIGS.map((f,i)=>`<button type="button" data-i="${i}"><span>${f.nm}</span><small>${f.n} ${U().t}</small><i class="dot c-${f.c}" title="${U().cert[f.c]}"></i></button>`).join('')}
 function setLang(l){lang=l;store.set('lang',l);const u=U();document.documentElement.lang=l;document.title=u.h1;$('h1').textContent=u.h1;$('intro').innerHTML=u.intro+' '+u.leg;
   $('prev').textContent=u.prev;$('next').textContent=u.next;$('prev').title=u.prev;$('next').title=u.next;$('lspeed').textContent=u.speed;$('lcam').textContent=u.cam;$('lpos').textContent=u.pos;document.querySelectorAll('#pos button').forEach((b,i)=>b.textContent=u.poss[i]);$('breal').textContent=u.real;$('pfig').textContent=u.pfig;$('nfig').textContent=u.nfig;
@@ -657,7 +699,7 @@ function beatLabel(i){const b=i%8;return`<span>${b+1}</span>${b===3||b===7?'<i>t
 function pick(i){fi=(i+FIGS.length)%FIGS.length;fig=FIGS[fi];const hasAlt=!!fig.alt;if(sombra&&hasAlt)fig=fig.alt;
   document.querySelectorAll('#pos button').forEach(b=>{b.disabled=!hasAlt;b.setAttribute('aria-pressed',String((+b.dataset.p===1)===!!fig.par))});t=0;lastBeat=-1;store.set('fig',fi);
   const c=$('counts');c.style.setProperty('--n',fig.n);c.innerHTML=Array.from({length:fig.n},(_,i)=>{const ph=fig.ph.findIndex(p=>i>=p[0]&&i<p[1]);return`<button type="button" data-b="${i}" class="${ph%2?'alt':''}${i%8===0&&i?' blk':''}" aria-label="${U().count} ${i%8+1}">${beatLabel(i)}</button>`}).join('');
-  document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===fi)));
+  document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===fi)));ctrStep();
   $('hname').textContent=fig.nm;$('iname').textContent=fig.nm;$('idesc').textContent=fig.base?U().shd:tx(fig,'d');$('iconv').textContent=tx(fig,'v');$('isrc').innerHTML=fig.src.length?U().src+fig.src.map(k=>SRC[k][1]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:U().clase).join(' · '):U().nosrc;
   $('ibadge').innerHTML=`<i class="dot c-${fig.c}" style="margin:0"></i>${U().cert[fig.c]}`;
   $('iph').innerHTML=fig.ph.map((p,i)=>`<li><b>${p[0]+1}–${p[1]}</b><span>${pht(fig,i)}</span></li>`).join('');
@@ -731,6 +773,11 @@ function loop(now){const dt=Math.min(.1,(now-prevT)/1000);prevT=now;
   if(playing&&fig){if(!(snd>3&&musSync()))t+=dt*speed*130/60;if(t>=fig.n){t=0;lastBeat=-1;auOff=(auOff+fig.n)%8}const b=Math.floor(t*2);if(b!==lastBeat){lastBeat=b;click(b)}ui()}
   if(fig){const S=draw();if(S){const mx=(S.L.pel[0]+S.F.pel[0])/2,mz=(S.L.pel[2]+S.F.pel[2])/2,j=Math.hypot(mx-cx,mz-cz)>.8?1:.08;cx=mix(cx,mx,j);cz=mix(cz,mz,j)}}
   requestAnimationFrame(loop)}
+$('intro').addEventListener('click',()=>$('intro').classList.toggle('open'));
+/* al salir de la pestaña o bloquear el móvil, se para (si no, la música seguiría sonando); con la animación en marcha se pide que la pantalla no se apague */
+let wl=null;const awake=()=>{try{if(playing&&document.visibilityState==='visible'&&navigator.wakeLock&&!wl)navigator.wakeLock.request('screen').then(l=>{wl=l;l.addEventListener('release',()=>{wl=null})}).catch(()=>{});else if(!playing&&wl){wl.release().catch(()=>{});wl=null}}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(playing){setPlay(false);awake()}}else prevT=performance.now()});
+$('play').addEventListener('click',awake);window.addEventListener('pointerdown',awake,{passive:true});
 $('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
 setSpeed(speed);setView(1);setLang(lang);pick(fi);setPlay(playing);size();requestAnimationFrame(loop);
 }
