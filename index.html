@@ -195,7 +195,7 @@ const LO=(a='h',b='d',x=-.36,z=0,y=90,lo=0)=>[x,z,y,a,b,lo];
 const FO=(a='d',b='h',x=.36,z=0,y=-90,lo=0)=>[x,z,y,a,b,lo];
 const CLL=(lo=0)=>[-.16,0,90,'cl','cb',lo];
 const CLF=(lo=0,y=-90)=>[.16,0,y,'sh','cl',lo];
-const CWL=(lo=0)=>[-.24,0,90,'cl',['p',-.16,1.2,-.01],lo],CWF=(lo=0)=>[.24,0,-90,'sh','cl',lo];
+const CWL=(lo=0)=>[-.2,0,90,'cl',['p',-.16,1.2,-.01],lo],CWF=(lo=0)=>[.2,0,-90,'sh','cl',lo];
 const H2=['LR','RL'];
 const O2L=(x=0)=>[-.36+x,0,90,'h','h'],O2F=(x=0,y=-90)=>[.36+x,0,y,'h','h'];
 const WA=['p',-.05,1.1,.22],WB=['p',.12,1,.18],wa=['l',-.05,1.1,.22],wb=['l',.12,1,.18];
@@ -537,17 +537,23 @@ function prep(fig){fig.n=fig.keys[fig.keys.length-1].c;fig.fp={};
   for(const who of ['L','F']){const bd=[];for(let c=0;c<=fig.n;c++)bd.push(base(fig,who,c));fig.fp[who]={};
     for(const side of ['L','R']){const s=side==='R'?1:-1,arr=[ankle(bd[0],s)];for(let j=0;j<fig.n;j++){const i=stepInfo(who,j,fig);let nx=arr[j];if(i.f===side&&!i.tap&&!stillAt(fig,who,j+.5)){const b1=bd[j+1],b2=bd[Math.min(j+2,fig.n)],dy=Math.abs(b2.yaw-b1.yaw),dp=Math.hypot(b2.x-b1.x,b2.z-b1.z);nx=ankle(dy>40||dp>.2?base(fig,who,Math.min(j+1.5,fig.n)):b1,s,dy>60?.05:.1)}arr.push(nx)}fig.fp[who][side]=arr}
     /* onda con peso: el pie que pisa en el primer tiempo avanza (o retrocede) y cierra en el tercero */
-    for(const [a,w,dir,lat,pt] of fig.ws||[])if(w===who){const sd=stepInfo(who,a,fig).f,arr=fig.fp[who][sd],b=bd[a+1];arr[a+1]=add(add(arr[a+1],mul(b.f,(pt?(who==='L'?.14:.27):.2)*dir*b.k)),mul(b.r,(lat||0)*(sd==='L'?1:-1)*b.k));arr[a+2]=arr[a+1];if(pt){arr[a+3]=arr[a+1];const o=fig.fp[who][sd==='L'?'R':'L'];o[a+2]=o[a+3]=o[a+1]}}}}
+    for(const [a,w,dir,lat,pt] of fig.ws||[])if(w===who){const sd=stepInfo(who,a,fig).f,arr=fig.fp[who][sd],b=bd[a+1];arr[a+1]=add(add(arr[a+1],mul(b.f,(pt?(who==='L'?.14:.27):.09)*dir*b.k)),mul(b.r,(lat||0)*(sd==='L'?1:-1)*b.k));arr[a+2]=arr[a+1];if(pt){arr[a+3]=arr[a+1];const o=fig.fp[who][sd==='L'?'R':'L'];o[a+2]=o[a+3]=o[a+1]}}}}
 /* traslado del centro de gravedad en la onda: sobre el pie que avanza en el 1, vuelve al pie de apoyo en el 2 con las rodillas flexionadas, centro en el 3 */
-const WZ=[0,.13,-.045,0,0],WL=[0,.012,.055,.012,0];
+const WZ=[0,.045,-.015,0,0],WL=[0,0,.008,0,0];
 function wOff(fig,who,t){for(const [a,w,dir,lat,pt] of fig.ws||[])if(w===who&&t>=a&&t<=a+4){const u=t-a,i=Math.min(3,Math.floor(u)),e=ease(u-i);return{z:dir*mix(WZ[i],WZ[i+1],e)*(pt?.3:1),low:mix(WL[i],WL[i+1],e)}}return null}
 /* onda: recorre la columna de la cabeza a la cadera, cada tramo con su retardo; va adelante y vuelve algo atrás.
    Quien la hace lleva m=1; la pareja la acompaña cediendo el espacio (m negativo, en su propio frente). */
-const bmp=x=>x<=0||x>=1?0:Math.pow(Math.sin(Math.PI*x),2);
-function waveOff(fig,who,t){for(const [a,b,w,cp] of fig.waves||[])if(t>=a&&t<=b){const p=(t-a)/(b-a),own=w===who,m=own?1:(cp===undefined?-.45:cp),up=w==='L',
-  /* cada tramo: sale adelante con arranque suave y se recoge por detrás de la vertical; el de abajo empieza cuando el de arriba ya vuelve */
-  f=d=>{const v=(p-(up?.42-d:d))/.58;return m*(bmp(v/.64)-.38*bmp((v-.4)/.6))};
-  return{h:f(0),n:f(.04),s:f(.1),c:f(.16),b:f(.29),p:f(.42),dip:(own?.065:.04)*bmp(up?(p+.1)/.7:(p-.34)/.66),rise:own?bmp(up?(p-.4)/.6:p/.5):0,own}}return null}
+/* onda por poses, leídas fotograma a fotograma de un tutorial de perfil (Alfonso y Mónica): pies quietos y rodillas muy flexionadas;
+   el pecho se inclina adelante mientras la cadera va atrás; después la pelvis empuja adelante al estirar las piernas y el pecho vuelve a la vertical.
+   Desplazamiento adelante de cada tramo, en cm, en seis instantes de la onda; dip = cuánto baja la cadera; rise = cuánto crece al final. */
+const WT={h:[0,7,9,3,-1,0],n:[0,9,11,3,-2,0],s:[0,10,13,3,-3,0],c:[0,10,14,5,-3,0],b:[0,3,8,10,2,0],p:[0,-6,-8,4,7,0],dip:[0,5,8,7,2,0],rise:[0,0,0,0,1.5,0]};
+/* quien acompaña no se echa atrás: hunde el pecho y cede la cadera, con la cabeza casi quieta */
+const WPF={h:-.15,n:-.2,s:-.25,c:-.5,b:-.5,p:-.5};
+function wtab(a,q){const x=clamp(q,0,1)*5,i=Math.min(4,Math.floor(x)),u=x-i,g=j=>a[clamp(j,0,5)],p0=g(i-1),p1=g(i),p2=g(i+1),p3=g(i+2);
+  return .005*(2*p1+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u*u*u)}
+function waveOff(fig,who,t){for(const [a,b,w,cp] of fig.waves||[])if(t>=a&&t<=b){let p=(t-a)/(b-a);p=p*p*(3-2*p);const own=w===who,q=w==='L'?1-p:p,o={own};
+  for(const n of ['h','n','s','c','b','p'])o[n]=wtab(WT[n],q)*(own?1:cp===undefined?WPF[n]:cp);
+  o.dip=wtab(WT.dip,q)*(own?1:cp===undefined?.5:Math.abs(cp));o.rise=own?wtab(WT.rise,q):0;return o}return null}
 /* lanzamiento de la cadera: la pelvis recorre un círculo grande; el pecho casi no se mueve */
 function hipOff(fig,who,t){for(const [a,b,w,dir] of fig.hips||[])if(w===who&&t>=a&&t<=b){const p=(t-a)/(b-a),e=Math.min(1,Math.sin(Math.PI*p)*2.2),an=2*Math.PI*p*dir;return{x:.13*Math.sin(an)*e,z:-.12*Math.cos(an)*e+.03*e}}return null}
 function ik(a,t,l1,l2,pole){let d=sub(t,a),dl=len(d);const mx=l1+l2-1e-3;if(dl>mx){d=mul(d,mx/dl);dl=mx}dl=Math.max(dl,1e-3);
@@ -558,8 +564,8 @@ function body(fig,st,t){
   const wo=wOff(fig,who,t);if(wo){st.x+=st.f[0]*wo.z*k;st.z+=st.f[2]*wo.z*k;st.low+=wo.low}
   const sw=mix(swayAt(who,j,fig),swayAt(who,j+1,fig),ease(u))*.026,wv=waveOff(fig,who,t);
   const hp=hipOff(fig,who,t),still=stillAt(fig,who,t);
-  const W=n=>wv?wv[n]:0,oh=.06*k*W('h'),on=.085*k*W('n'),os=.15*k*W('s'),oc=.19*k*W('c'),ob=.16*k*W('b'),op=.14*k*W('p'),dip=wv?wv.dip:0;
-  const lift=wv&&wv.own?.045*k*wv.rise:0;
+  const W=n=>wv?wv[n]:0,oh=k*W('h'),on=k*W('n'),os=k*W('s'),oc=k*W('c'),ob=k*W('b'),op=k*W('p'),dip=wv?wv.dip*k:0;
+  const lift=wv?k*wv.rise:0;
   const py=.95*k-st.low-dip-(still?0:.009*Math.sin(Math.PI*u)),P=(x,y,z)=>toW(st,[x,y,z]);st.swv=sw;
   const hx=hp?hp.x*k:0,hz=hp?hp.z*k:0;
   st.pel=P(sw+hx,py-(hp?.02:0),op+hz);st.belly=P(sw*.8+hx*.5,py+.15*k,ob+hz*.45);st.chest=P(sw*.5-hx*.12,py+.28*k+lift,oc-hz*.1);st.neck=P(sw*.2,py+.5*k+lift,on);st.head=P(sw*.1,py+.63*k+lift*.6-.02*k*Math.max(0,-W('h')),oh);
