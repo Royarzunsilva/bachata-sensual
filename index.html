@@ -43,6 +43,9 @@ h1{font-size:clamp(32px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em;margi
 .steps button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:500 15px/1.2 Inter,sans-serif;text-align:left;cursor:pointer}
 .steps button:hover{background:var(--panel)}
 .steps button[aria-current=true]{background:var(--acc);color:var(--accInk)}
+/* rótulo de cada baile en la lista */
+.steps .grp{margin:14px 0 2px;padding:0 12px;font:700 11px/1.2 Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+.steps .grp:first-child{margin-top:0}
 .steps small{font-size:13px;opacity:.75;white-space:nowrap}
 .tag{font:700 .62em/1 Inter,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:.25em .5em;border:1px solid currentColor;border-radius:999px;opacity:.8;vertical-align:.15em;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;margin-left:auto}
@@ -90,7 +93,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .key{font-size:13px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
 .key span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:50%;display:inline-block}
-@media(max-width:899px){.app{grid-template-columns:minmax(0,1fr)}.steps{position:static;order:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.info{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:899px){.app{grid-template-columns:minmax(0,1fr)}.steps{position:static;order:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.steps .grp{grid-column:1/-1}.info{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.counts{grid-template-columns:repeat(8,minmax(0,1fr))}.counts button.blk{margin-left:0}.stage{height:min(62vh,420px)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .seg button:disabled{opacity:.38;cursor:default}
@@ -113,6 +116,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
  .steps::-webkit-scrollbar{display:none}
  .steps button{flex:none;scroll-snap-align:center;border-color:var(--line);border-radius:999px;padding:8px 14px;white-space:nowrap}
  .steps button .dot{margin-left:0}
+ .steps .grp{flex:none;align-self:center;margin:0 2px 0 10px;padding:0;white-space:nowrap}
+ .steps .grp:first-child{margin-left:0}
  .stage{height:min(50vh,420px);height:min(50svh,420px)}
  .counts{margin-top:8px}
  .ctrl{gap:6px;margin-top:8px}
@@ -196,6 +201,14 @@ const FO=(a='d',b='h',x=.36,z=0,y=-90,lo=0)=>[x,z,y,a,b,lo];
 const CLL=(lo=0)=>[-.16,0,90,'cl','cb',lo];
 const CLF=(lo=0,y=-90)=>[.16,0,y,'sh','cl',lo];
 const CWL=(lo=0)=>[-.2,0,90,'cl',['p',-.16,1.2,-.01],lo],CWF=(lo=0)=>[.2,0,-90,'sh','cl',lo];
+const KZ=(c,x,z,Y=90,lo=.02)=>{const a=Y*Math.PI/180,s=Math.sin(a),k=Math.cos(a);return K(c,[x-.14*s,z-.14*k,Y,'cl','cb',lo],[x+.14*s,z+.14*k,Y-180,'sh','cl',lo],['LR'])};
+const KP=(c,lx,lz,ly,fx,fz,fy)=>K(c,[lx,lz,ly,'cl','cb',.02],[fx,fz,fy,'sh','cl',.02],['LR']);
+const kzH=Y=>{const a=Y*Math.PI/180;return[Math.sin(a),Math.cos(a)]};
+/* vírgula: cuatro cuartos de vuelta a la izquierda; en cada uno el giro ocupa dos tiempos y se sale con un paso a la derecha del chico */
+function kzVirgula(){const ks=[];let x=0,z=0,Y=90;for(let i=0;i<4;i++){const c=4*i;ks.push(KZ(c,x,z,Y),KZ(c+1,x,z,Y+45),KZ(c+2,x,z,Y+90));Y+=90;const h=kzH(Y);x+=-.2*h[1];z+=.2*h[0];ks.push(KZ(c+3,x,z,Y))}ks.push(KZ(16,x,z,Y));return ks}
+/* estrela a la derecha: dos pasos adelante, cuarto de vuelta en el tercero y tres pasos atrás en la nueva dirección */
+function kzEstrela(){const ks=[];let x=0,z=0,Y=90;for(let i=0;i<4;i++){const c=8*i,f=kzH(Y);ks.push(KZ(c,x,z,Y),KZ(c+1,x+.2*f[0],z+.2*f[1],Y),KZ(c+2,x+.4*f[0],z+.4*f[1],Y));x+=.4*f[0];z+=.4*f[1];Y-=90;const g=kzH(Y);
+  ks.push(KZ(c+3,x,z,Y),KZ(c+4,x-.2*g[0],z-.2*g[1],Y),KZ(c+5,x-.2*g[0],z-.2*g[1],Y),KZ(c+6,x-.4*g[0],z-.4*g[1],Y),KZ(c+7,x-.6*g[0],z-.6*g[1],Y));x-=.6*g[0];z-=.6*g[1]}ks.push(KZ(32,x,z,Y));return ks}
 const H2=['LR','RL'];
 const O2L=(x=0)=>[-.36+x,0,90,'h','h'],O2F=(x=0,y=-90)=>[.36+x,0,y,'h','h'];
 const WA=['p',-.05,1.1,.22],WB=['p',.12,1,.18],wa=['l',-.05,1.1,.22],wb=['l',.12,1,.18];
@@ -418,9 +431,43 @@ const FIGS=[
 {nm:'Cambré',c:'prob',view:0,src:['GBC','TMD'],dr:[.6],mv:[[4.1,7.9,'F','camb'],[4.1,7.9,'L','lean']],v:'Bailar lo describe como figura que la bachata sensual tomó del zouk: apoyo firme de la mano o el antebrazo del líder en la parte alta de la espalda, pecho guiado arriba y atrás, arqueo secuencial por la columna torácica con la cabeza al final, peso centrado sobre piernas algo flexionadas, en una frase lenta. DanceWiki lo lista entre las figuras de bachata sensual. Cuánto baja y los tiempos son una lectura; es una figura para hacer con cuidado del cuello y la espalda.',
  d:'El arqueo hacia atrás con apoyo: en cerrado, él afirma la mano derecha entre los omóplatos de ella y la invita a arquear; ella arquea por tramos, primero el pecho hacia arriba y atrás y la cabeza al final, con las rodillas algo flexionadas. Él controla la bajada y la recoge a la vertical.',
  ph:[[0,4,'Básico en cerrado; él coloca la mano derecha entre los omóplatos'],[4,8,'Cambré: 5-6 el pecho sube y va atrás, la cabeza cae al final; 7-8 él la recoge hasta la vertical']],keys:[K(0,[-.2,0,90,'cl','cb'],[.2,0,-90,'sh','cl'],['LR']),K(4,[-.2,0,90,'cl',['p',-.06,1.3,-.11]],[.2,0,-90,'sh','cl'],['LR']),K(7.6,[-.2,0,90,'cl',['p',-.06,1.3,-.11]],[.2,0,-90,'sh','cl'],['LR']),K(8,[-.2,0,90,'cl','cb'],[.2,0,-90,'sh','cl'],['LR'])]}
+/* ---------- KIZOMBA ---------- abrazo cerrado, pecho con pecho, rodillas blandas; un pie por tiempo, la «marca» recoge el pie sin peso.
+   KZ(tiempo, centro de la pareja x, z, rumbo del chico): él a 14 cm por detrás del centro y ella a 14 cm por delante, de frente. Girar a la izquierda = rumbo creciente. */
+,{nm:'Básico 1 (en el sitio)',kz:1,c:'std',view:1,sq:'L-R-L-R-',src:['KAK','KJG','KMC','KIA','KHD'],dr:[0],
+ v:'Las fuentes coinciden en qué es: cambio de peso en el sitio, él empezando con la izquierda. La velocidad cambia de una escuela a otra: aquí va la versión lenta, la mayoritaria (un cambio cada dos tiempos); otras lo hacen a un cambio por tiempo. En kizomba los nombres «básico 1, 2 y 3» no están normalizados.',
+ d:'El básico en el sitio: el peso pasa de un pie al otro sin desplazarse, lento, un cambio cada dos tiempos. Abrazo cerrado, pecho con pecho y rodillas blandas. Él empieza con la izquierda y ella con la derecha.',
+ ph:[[0,4,'1-2 peso al pie izquierdo de él y al derecho de ella; 3-4 al otro pie'],[4,8,'5-6 y 7-8, lo mismo']],keys:[KZ(0,0,0),KZ(8,0,0)]}
+,{nm:'Básico 2 (lateral)',kz:1,c:'std',view:1,sq:'LrRlLrRl',src:['KIA','KAK','KJG','KUD'],dr:[0],
+ v:'Coinciden IASO, Aprende Kizomba, Jonny Garcia y Udansa en la versión corta de cuatro tiempos. Existe otra larga de ocho: paso, junta, paso y marca.',
+ d:'Paso lateral: un paso al lado y el otro pie se recoge junto a él sin peso (la marca); después, al otro lado. El paso no pasa del ancho de la cadera.',
+ ph:[[0,4,'1 él abre la izquierda al lado; 2 marca con la derecha; 3 abre la derecha; 4 marca con la izquierda. Ella, en espejo'],[4,8,'5 a 8, se repite']],
+ keys:[KZ(0,0,0),KZ(1,0,-.2),KZ(2,0,-.2),KZ(3,0,0),KZ(4,0,0),KZ(5,0,-.2),KZ(6,0,-.2),KZ(7,0,0),KZ(8,0,0)]}
+,{nm:'Básico 3 (adelante y atrás)',kz:1,c:'std',view:1,sq:'LRLrRLRl',src:['KUD','KAK','KIA','KJG','KMC'],dr:[0],
+ v:'La estructura (tres pasos y un cierre) y el pie de salida coinciden en todas las fuentes. El cuarto tiempo cambia: aquí va la marca en el 4 y en el 8 (Udansa), que cuadra en ocho tiempos; otras escuelas juntan sin peso y repiten pie, o meten un contratiempo.',
+ d:'Caminar adelante y atrás: tres pasos y una marca. Él avanza empezando con la izquierda y ella retrocede con la derecha; a la vuelta, él retrocede con la derecha. Primero avanza el pecho y después pisa el pie.',
+ ph:[[0,4,'1, 2, 3 él avanza (izquierda, derecha, izquierda) y ella retrocede; 4 marca'],[4,8,'5, 6, 7 él retrocede (derecha, izquierda, derecha) y ella avanza; 8 marca']],
+ keys:[KZ(0,0,0),KZ(1,.2,0),KZ(2,.4,0),KZ(3,.6,0),KZ(4,.6,0),KZ(5,.4,0),KZ(6,.2,0),KZ(7,0,0),KZ(8,0,0)]}
+,{nm:'Saída do homem',kz:1,c:'std',view:1,sq:'LRLRlLRl',src:['KJG','KUM','KMC'],dr:[0],
+ v:'Jonny Garcia y Udansa coinciden paso a paso en los cinco tiempos; Metacaraibica la cierra con el básico 3 hacia atrás, que aquí completa el ocho. Cuánto giran los torsos al ir lado a lado no lo da ninguna fuente.',
+ d:'Salida del chico: él sale de la línea por su izquierda y camina un momento al lado de ella mientras ella retrocede; cruza y vuelve a ponerse de frente con un paso lateral. El abrazo no se suelta.',
+ ph:[[0,3,'1 él avanza la izquierda en diagonal; 2 la derecha, ya al lado de ella; 3 cruza la izquierda por delante. Ella da tres pasos atrás'],[3,5,'4 paso lateral a la derecha de él, otra vez de frente; 5 marca'],[5,8,'6, 7 él retrocede y ella avanza; 8 marca']],
+ keys:[KP(0,-.14,0,90,.14,0,-90),KP(1,.08,-.14,90,.34,0,-90),KP(2,.34,-.24,70,.54,0,-110),KP(3,.46,-.1,80,.74,0,-100),KP(4,.46,.1,90,.74,.1,-90),KP(5,.46,.1,90,.74,.1,-90),KP(6,.16,.05,90,.44,.05,-90),KP(7,-.14,0,90,.14,0,-90),KP(8,-.14,0,90,.14,0,-90)]}
+,{nm:'Saída da mulher',kz:1,c:'prob',view:1,sq:'LRLRlLRl',src:['KJG','KUM','KMC','KLK'],dr:[0],
+ v:'La duración (cinco tiempos), el lado de salida y la trayectoria coinciden en Jonny Garcia, Udansa, Metacaraibica y La Kizomba. Las dos fuentes que dan los pies difieren en si en el 2 y en el 5 se pisa o solo se cambia el peso: aquí va cambio de peso en el 2 y marca en el 5. Los tres tiempos finales caminando salen de Metacaraibica.',
+ d:'Salida de la chica: él frena el avance, pivota el torso a su derecha y retrocede; ella sale por la derecha de él, avanza por ese carril y cruza para volver a quedar de frente. El abrazo se relaja sin soltarse.',
+ ph:[[0,2,'1 él avanza corto con la izquierda y ella retrocede; 2 él pasa el peso a la derecha y gira el torso a su derecha'],[2,5,'3 él retrocede y ella avanza por la derecha de él; 4 ella cruza por delante y quedan de frente; 5 marca'],[5,8,'6, 7 él avanza y ella retrocede; 8 marca']],
+ keys:[KP(0,-.14,0,90,.14,0,-90),KP(1,-.06,0,90,.22,0,-90),KP(2,-.06,0,70,.22,.04,-110),KP(3,-.26,0,65,.04,.2,-115),KP(4,-.46,0,90,-.18,0,-90),KP(5,-.46,0,90,-.18,0,-90),KP(6,-.3,0,90,-.02,0,-90),KP(7,-.14,0,90,.14,0,-90),KP(8,-.14,0,90,.14,0,-90)]}
+,{nm:'Vírgula',kz:1,c:'prob',view:1,sq:'-LRl-LRl',src:['KJG','KAG','KUM'],dr:[0,0],
+ v:'Que es un pivote para cambiar de dirección lo dicen cinco fuentes, pero los pies del chico solo los detalla Jonny Garcia (Aprende Kizomba repite casi su texto). Los pies de la chica no los describe ninguna: aquí van en espejo, y eso es interpretación. Udansa la enseña con entrada caminada.',
+ d:'La coma: cambio de dirección en el sitio. El pecho de él pivota a la izquierda, pisa la izquierda en el sitio y la pareja entera gira un cuarto de vuelta; sale con un paso lateral a la derecha y marca. Aquí se encadenan cuatro, hasta dar la vuelta completa.',
+ ph:[[0,4,'1 el pecho de él inicia el giro a la izquierda; 2 pisa la izquierda en el sitio y completan el cuarto de vuelta; 3 paso lateral a la derecha; 4 marca'],[4,8,'Segundo cuarto de vuelta'],[8,12,'Tercer cuarto de vuelta'],[12,16,'Último cuarto: vuelven al frente inicial']],keys:kzVirgula()}
+,{nm:'Estrela',kz:1,c:'prob',view:1,sq:'LRLRlLRl',src:['KJG','KAG'],dr:[0,0,0,0],
+ v:'Los pies del chico vienen de Jonny Garcia y cuadran con Aprende Kizomba (giro horario sobre la pierna izquierda, en tiempo impar), aunque esta dice que el giro se hace retrocediendo y no en el sitio. Los pies de la chica no están descritos en ninguna fuente: van deducidos del básico 3, y eso es interpretación.',
+ d:'Estrella a la derecha: un básico 3 con un cuarto de vuelta. Él avanza dos pasos; en el tercero pisa en el sitio mientras el pecho pivota a la derecha y la pareja gira 90°, y vuelve caminando hacia atrás. Cuatro seguidas dibujan la estrella.',
+ ph:[[0,5,'1, 2 él avanza; 3 pisa en el sitio y la pareja gira un cuarto a la derecha; 4 retrocede con la derecha; 5 marca'],[5,8,'6, 7 sigue retrocediendo; 8 marca'],[8,16,'Segunda punta'],[16,24,'Tercera punta'],[24,32,'Cuarta punta: vuelven al inicio']],keys:kzEstrela()}
 ];
 const CERT={std:'Figura estándar: las fuentes coinciden',prob:'Con fuentes: figura probable',int:'Sin fuente: interpretación'};
-const SRC={PP:['Pepe Puerto, Bacardí (vídeo)','https://www.youtube.com/watch?v=BOwHN9W2R5o'],RLN:['Ritmos Latinos Nava, Bacardí (vídeo)','https://www.youtube.com/watch?v=az9tifGUbhU'],NM:['Apuntes de salsa (nmarin.com)','https://nmarin.com/wp-content/uploads/2019/07/5b-2007-2014-Apuntes-de-Salsa.pdf'],OC:['Óscar y Cristina (vídeo)','https://www.youtube.com/watch?v=Buo74tnpmWM'],GSC:['Guille Santa Cruz (vídeo)','https://www.youtube.com/watch?v=r2csB0_xeKw'],RWM:['ruedawiki, cubanito','https://ruedawiki.org/index.php/Main_Page'],RCC:['rueda.casino, cubanito','https://rueda.casino/figure/casino/cubanito-2/'],GD59:['GoAndance, salsa cubana','https://www.goandance.com/en/blog/post/59/6-basic-cuban-salsa-steps-you-need-to-know'],
+const SRC={KJG:['Jonny Garcia, apuntes de kizomba','https://jonnygarcia.netlify.app/kiz-basicos'],KUD:['Udansa, guía de kizomba','https://udansa.com/en/dance-guide/kizomba-guide/kizomba-steps-technique-beginners/learn-kizomba-basic-step'],KUM:['Udansa, figuras de iniciación','https://udansa.com/en/dance-guide/kizomba-guide/kizomba-steps-technique-beginners/kizomba-moves-beginners'],KAK:['Aprende Kizomba','https://aprendekizomba.com.es/pasos-basicos/'],KAG:['Aprende Kizomba, giros','https://aprendekizomba.com.es/pasos-y-tecnicas-de-giro/'],KIA:['IASO Records, kizomba','https://www.iasorecords.com/dance/kizomba'],KMC:['Metacaraibica, figuras de kizomba','https://www.metacaraibica.it/following_kizomba/kizomba-figures-and-steps-video-tutorial-list-eng/'],KLK:['La Kizomba, saída da mulher','https://www.lakizomba.it/saida-donna-kizomba-7629.html'],KHD:['Hashtag Dance, kizomba','https://www.hashtagdance.com/how-to-dance-kizomba/'],PP:['Pepe Puerto, Bacardí (vídeo)','https://www.youtube.com/watch?v=BOwHN9W2R5o'],RLN:['Ritmos Latinos Nava, Bacardí (vídeo)','https://www.youtube.com/watch?v=az9tifGUbhU'],NM:['Apuntes de salsa (nmarin.com)','https://nmarin.com/wp-content/uploads/2019/07/5b-2007-2014-Apuntes-de-Salsa.pdf'],OC:['Óscar y Cristina (vídeo)','https://www.youtube.com/watch?v=Buo74tnpmWM'],GSC:['Guille Santa Cruz (vídeo)','https://www.youtube.com/watch?v=r2csB0_xeKw'],RWM:['ruedawiki, cubanito','https://ruedawiki.org/index.php/Main_Page'],RCC:['rueda.casino, cubanito','https://rueda.casino/figure/casino/cubanito-2/'],GD59:['GoAndance, salsa cubana','https://www.goandance.com/en/blog/post/59/6-basic-cuban-salsa-steps-you-need-to-know'],
  RW:['ruedawiki','https://ruedawiki.org/index.php/Setenta'],DIT:['Dance in Time','https://danceintime.com/dancemoves/rueda-steps-manual'],
  WBDE:['Wikibooks (de)','https://de.wikibooks.org/wiki/Tanzen:_Salsa:_Rueda_de_Casino_(3)'],WBEN:['Wikibooks (en)','https://en.wikibooks.org/wiki/Rueda_de_Casino'],
  BW:['bauwenst','https://bauwenst.github.io/posts/tutorials/dancing/2024-12-28-Casino-sencilla-vacilala'],RC:['rueda.casino','https://rueda.casino/fr/figure/casino/enchufla-3/'],
@@ -557,7 +604,9 @@ const toW=(st,v)=>[st.x+st.r[0]*v[0]+st.f[0]*v[2],v[1],st.z+st.r[2]*v[0]+st.f[2]
 const dirW=(st,v)=>[st.r[0]*v[0]+st.f[0]*v[2],v[1],st.r[2]*v[0]+st.f[2]*v[2]];
 const PR=[0,1/3,2/3,1,1,2/3,1/3,0,0];
 const SEQ=['L','R','L','R','R','L','R','L'];
-function stepInfo(who,j,fig){const b=((j%8)+8)%8;let f=SEQ[b];if(who==='F'&&!(fig&&fig.par))f=f==='L'?'R':'L';return{f,tap:b===3||b===7}}
+/* sq: una letra por tiempo para el chico. Mayúscula = pisa con peso, minúscula = marca sin peso, guion = no pisa (el peso se queda donde estaba) */
+function stepInfo(who,j,fig){const b=((j%8)+8)%8;let q=fig&&fig.sq?fig.sq[b]:null,hold=false;if(q==='-'){hold=true;let k=b;do{k=(k+7)%8;q=fig.sq[k]}while(q==='-'&&k!==b);q=q===q.toUpperCase()?q:q==='l'?'R':'L'}
+  let f=q?q.toUpperCase():SEQ[b];if(who==='F'&&!(fig&&fig.par))f=f==='L'?'R':'L';return{f,tap:q?q!==q.toUpperCase():b===3||b===7,hold}}
 function swayAt(who,c,fig){if(c<=0)return 0;const i=stepInfo(who,c-1,fig);let s=i.f;if(i.tap)s=s==='L'?'R':'L';return s==='R'?1:-1}
 function drift(fig,t){const b=Math.floor(t/8),amp=(fig.dr[b]||0)*.27;if(!amp)return 0;const w=t-8*b,i=Math.min(7,Math.floor(w));return amp*mix(PR[i],PR[i+1],ease(w-i))}
 function base(fig,who,t){
@@ -577,7 +626,7 @@ function prep(fig){fig.n=fig.keys[fig.keys.length-1].c;fig.fp={};
     for(let pass=0;pass<(cyc?2:1);pass++){fp={L:[seed.L],R:[seed.R]};
       for(let j=0;j<fig.n;j++){const i=stepInfo(who,j,fig),still=stillAt(fig,who,j+.5);
         for(const side of ['L','R']){const s=side==='R'?1:-1,arr=fp[side];let nx=arr[j];
-          if(i.f===side&&!still){const b1=bd[j+1];
+          if(i.f===side&&!still&&!i.hold){const b1=bd[j+1];
             if(i.tap){if(!fig.st){const o=fp[side==='L'?'R':'L'][j];nx=[o[0]+b1.r[0]*s*.17*b1.k,o[1],o[2]+b1.r[2]*s*.17*b1.k]}}
             else{const b2=bd[Math.min(j+2,fig.n)],dy=Math.abs(b2.yaw-b1.yaw),dp=Math.hypot(b2.x-b1.x,b2.z-b1.z);nx=ankle(dy>40||dp>.2?base(fig,who,Math.min(j+1.5,fig.n)):b1,s,dy>60?.05:.1)}}
           arr.push(nx)}}
@@ -630,7 +679,7 @@ function body(fig,st,t){
   /* el pie viaja en la primera mitad del tiempo y pisa justo cuando suena; el tap se posa de punta junto al pie de apoyo y sale de ahí al paso siguiente */
   const pv=stepInfo(who,j-1,fig),pvTap=pv.tap&&!fig.st&&!stillAt(fig,who,j?j-.5:fig.n-.5),uu=clamp(u/.5,0,1),hh=Math.pow(Math.sin(Math.PI*uu),.8);
   st.fq=[0,0];st.tgt=null;st.ft=['L','R'].map((side,ix)=>{const arr=fp[side];let p=arr[j],tq=pv.f===side&&pvTap?1-ease(clamp(u/.3,0,1)):0;
-    if(pclose){p=mix3(arr[j],arr[j+1],ease(uu))}else if(info.f===side&&!still&&!stillAt(fig,who,j+.5)&&!(pts&&j>pts[0])&&!(info.tap&&fig.st)){p=add(mix3(arr[j],arr[j+1],ease(uu)),[0,(info.tap?.03:.055)*hh,0]);if(uu<1&&len(sub(arr[j+1],arr[j]))>.03)st.tgt={p:arr[j+1],a:1-uu};tq=Math.max(tq,info.tap?ease(clamp((u-.15)/.35,0,1)):.3*hh)}
+    if(pclose){p=mix3(arr[j],arr[j+1],ease(uu))}else if(info.f===side&&!info.hold&&!still&&!stillAt(fig,who,j+.5)&&!(pts&&j>pts[0])&&!(info.tap&&fig.st)){p=add(mix3(arr[j],arr[j+1],ease(uu)),[0,(info.tap?.03:.055)*hh,0]);if(uu<1&&len(sub(arr[j+1],arr[j]))>.03)st.tgt={p:arr[j+1],a:1-uu};tq=Math.max(tq,info.tap?ease(clamp((u-.15)/.35,0,1)):.3*hh)}
     const q=Math.max(side===pside?pw:0,.75*tq);if(q)p=add(p,[0,.06*k*q,0]);
     st.fq[ix]=q;return p});
   /* traslado del peso: la cadera viaja hasta quedar sobre el pie que carga; el pecho la sigue a medias y la cabeza casi no se mueve */
@@ -653,7 +702,7 @@ function legs(st){const k=st.k;st.leg=st.ft.map((p,ix)=>{const q=st.fq[ix];const
 /* reparto del peso: 1 = todo el peso en ese pie. El pie que se mueve va libre y recibe el peso al posarse; el tap y la punta no lo reciben */
 function weight(fig,who,t){const j=clamp(Math.floor(t),0,fig.n-1),u=clamp(t-j,0,1),i=stepInfo(who,j,fig),m=i.f==='R'?1:0,w=[.5,.5];
   const pts=(fig.ws||[]).find(x=>x[1]===who&&x[4]&&t>=x[0]&&t<=x[0]+4);
-  const land=i.tap?0:ease(clamp((u-.45)/.35,0,1));w[m]=land;w[1-m]=1-land;
+  const land=i.hold?1:i.tap?0:ease(clamp((u-.45)/.35,0,1));w[m]=land;w[1-m]=1-land;
   if(pts){const ps=stepInfo(who,pts[0],fig).f==='R'?1:0,r=ease(clamp((pts[0]+4-t)/.6,0,1));w[ps]=mix(w[ps],0,r);w[1-ps]=mix(w[1-ps],1,r);return w}
   let sk=0,wk=0;const g=(a,b)=>clamp(1-Math.max(a-t,t-b,0)/.4,0,1);
   for(const x of fig.waves||[])sk=Math.max(sk,g(x[0],x[1]));for(const x of fig.hips||[])sk=Math.max(sk,g(x[0],x[1]));for(const x of fig.mv||[])sk=Math.max(sk,g(x[0],x[1]));
@@ -1013,6 +1062,92 @@ TR.it.push(["In posizione chiusa l'onda va di lato invece che in avanti: il corp
 "Bailar lo descrive come figura che la bachata sensual ha preso dallo zouk: sostegno fermo della mano o dell'avambraccio di lui sulla parte alta della schiena, petto guidato in alto e indietro, arco in sequenza lungo la colonna toracica con la testa per ultima, peso centrato su gambe un po' piegate, su una frase lenta. DanceWiki lo elenca tra le figure di bachata sensual. Quanto scende e i tempi sono una lettura; è una figura da fare con cura per collo e schiena.",
 ["Passo base in posizione chiusa; lui mette la mano destra tra le scapole","Cambré: 5-6 il petto sale e va indietro, la testa cade per ultima; 7-8 lui la riporta in verticale"]]);
 
+/* kizomba: siete figuras (Básico 1, 2, 3, Saída do homem, Saída da mulher, Vírgula, Estrela) */
+TR.en.push(["The basic on the spot: the weight moves from one foot to the other without travelling, slowly, one change every two counts. Closed embrace, chest to chest, soft knees. He starts with the left foot and she with the right.",
+"The sources agree on what it is: a weight change on the spot, the lead starting left. The speed varies from school to school: this is the slow version, the most common one (one change every two counts); others change on every count. In kizomba the names «basic 1, 2 and 3» are not standardised.",
+["1-2 weight onto his left foot and her right; 3-4 onto the other foot","5-6 and 7-8, the same"]],
+["Side step: one step to the side and the other foot closes next to it without weight (the mark); then to the other side. The step is no wider than the hips.",
+"IASO, Aprende Kizomba, Jonny Garcia and Udansa agree on the short four-count version. There is also a long eight-count one: step, close, step and mark.",
+["1 he opens the left foot to the side; 2 marks with the right; 3 opens the right; 4 marks with the left. She mirrors him","5 to 8, repeat"]],
+["Walking forward and back: three steps and a mark. He walks forward starting with the left and she walks back with the right; on the way back he starts with the right. The chest moves first and the foot lands after.",
+"The structure (three steps and a close) and the starting foot agree across all sources. The fourth count varies: here it is a mark on 4 and 8 (Udansa), which fits eight counts; other schools close without weight and repeat the foot, or add a syncopation.",
+["1, 2, 3 he walks forward (left, right, left) and she walks back; 4 mark","5, 6, 7 he walks back (right, left, right) and she walks forward; 8 mark"]],
+["The lead's exit: he leaves the line to his left and walks for a moment beside her while she walks back; he crosses and faces her again with a side step. The embrace is never released.",
+"Jonny Garcia and Udansa agree step by step on the five counts; Metacaraibica closes it with basic 3 backwards, which completes the eight here. No source says how far the torsos turn while they walk side by side.",
+["1 he steps the left foot diagonally forward; 2 the right, now beside her; 3 crosses the left in front. She takes three steps back","4 side step to his right, facing again; 5 mark","6, 7 he walks back and she walks forward; 8 mark"]],
+["The follow's exit: he stops moving forward, pivots his torso to his right and walks back; she leaves by his right side, walks along that lane and crosses to face him again. The embrace relaxes without letting go.",
+"The length (five counts), the exit side and the path agree in Jonny Garcia, Udansa, Metacaraibica and La Kizomba. The two sources that give the feet differ on whether counts 2 and 5 are steps or only weight changes: here count 2 is a weight change and count 5 a mark. The last three walking counts come from Metacaraibica.",
+["1 he takes a short step forward with the left and she steps back; 2 he shifts the weight to the right and turns his torso to his right","3 he walks back and she walks forward on his right side; 4 she crosses in front and they face each other; 5 mark","6, 7 he walks forward and she walks back; 8 mark"]],
+["The comma: a change of direction on the spot. His chest pivots to the left, he steps the left foot in place and the whole couple makes a quarter turn; he leaves with a side step to the right and a mark. Four are chained here, making a full turn.",
+"Five sources say it is a pivot to change direction, but only Jonny Garcia details the lead's feet (Aprende Kizomba almost repeats his text). No source describes the follow's feet: here they mirror his, which is an interpretation. Udansa teaches it with a walking entry.",
+["1 his chest starts the turn to the left; 2 he steps the left in place and they finish the quarter turn; 3 side step to the right; 4 mark","Second quarter turn","Third quarter turn","Last quarter: back to the starting front"]],
+["Star to the right: a basic 3 with a quarter turn. He takes two steps forward; on the third he steps in place while his chest pivots to the right and the couple turns 90°, and he walks back. Four in a row draw the star.",
+"The lead's feet come from Jonny Garcia and fit Aprende Kizomba (clockwise turn on the left leg, on an odd count), although the latter says the turn is made stepping back, not in place. The follow's feet are not described in any source: they are deduced from basic 3, which is an interpretation.",
+["1, 2 he walks forward; 3 steps in place and the couple makes a quarter turn to the right; 4 steps back with the right; 5 mark","6, 7 keeps walking back; 8 mark","Second point","Third point","Fourth point: back to the start"]]);
+TR.de.push(["Der Grundschritt am Platz: das Gewicht wechselt langsam von einem Fuß auf den anderen, ohne Raumweg, ein Wechsel alle zwei Zählzeiten. Enge Umarmung, Brust an Brust, weiche Knie. Er beginnt links, sie rechts.",
+"Die Quellen sind sich einig, was es ist: ein Gewichtswechsel am Platz, er beginnt links. Das Tempo ist von Schule zu Schule verschieden: hier die langsame, häufigste Version (ein Wechsel alle zwei Zählzeiten); andere wechseln auf jede Zählzeit. Im Kizomba sind die Namen «Basic 1, 2 und 3» nicht genormt.",
+["1-2 Gewicht auf seinen linken und ihren rechten Fuß; 3-4 auf den anderen Fuß","5-6 und 7-8 ebenso"]],
+["Seitschritt: ein Schritt zur Seite, der andere Fuß schließt ohne Gewicht daneben (die Marke); dann zur anderen Seite. Der Schritt ist nicht breiter als die Hüfte.",
+"IASO, Aprende Kizomba, Jonny Garcia und Udansa stimmen in der kurzen Version über vier Zählzeiten überein. Es gibt auch eine lange über acht: Schritt, schließen, Schritt und Marke.",
+["1 er öffnet den linken Fuß zur Seite; 2 Marke mit rechts; 3 öffnet rechts; 4 Marke mit links. Sie spiegelbildlich","5 bis 8 wiederholen"]],
+["Vor und zurück gehen: drei Schritte und eine Marke. Er geht vorwärts und beginnt links, sie geht rückwärts mit rechts; zurück beginnt er rechts. Erst geht die Brust vor, dann setzt der Fuß auf.",
+"Der Aufbau (drei Schritte und ein Schluss) und der Startfuß stimmen in allen Quellen überein. Die vierte Zählzeit variiert: hier die Marke auf 4 und 8 (Udansa), was in acht Zählzeiten passt; andere Schulen schließen ohne Gewicht und wiederholen den Fuß oder setzen eine Synkope.",
+["1, 2, 3 er geht vorwärts (links, rechts, links) und sie rückwärts; 4 Marke","5, 6, 7 er geht rückwärts (rechts, links, rechts) und sie vorwärts; 8 Marke"]],
+["Der Ausgang des Herrn: er verlässt die Linie nach links und geht kurz neben ihr her, während sie rückwärts geht; er kreuzt und steht mit einem Seitschritt wieder vor ihr. Die Umarmung wird nicht gelöst.",
+"Jonny Garcia und Udansa stimmen Schritt für Schritt in den fünf Zählzeiten überein; Metacaraibica schließt mit Basic 3 rückwärts ab, was hier die Acht füllt. Wie weit sich die Oberkörper nebeneinander drehen, sagt keine Quelle.",
+["1 er setzt links diagonal vor; 2 rechts, nun neben ihr; 3 kreuzt links vorn. Sie macht drei Schritte rückwärts","4 Seitschritt nach rechts von ihm, wieder gegenüber; 5 Marke","6, 7 er geht rückwärts und sie vorwärts; 8 Marke"]],
+["Der Ausgang der Dame: er stoppt die Vorwärtsbewegung, dreht den Oberkörper nach rechts und geht rückwärts; sie geht an seiner rechten Seite hinaus, läuft auf dieser Spur und kreuzt, bis sie wieder gegenüberstehen. Die Umarmung lockert sich, ohne loszulassen.",
+"Dauer (fünf Zählzeiten), Ausgangsseite und Weg stimmen bei Jonny Garcia, Udansa, Metacaraibica und La Kizomba überein. Die beiden Quellen mit Fußangaben unterscheiden sich darin, ob auf 2 und 5 getreten oder nur das Gewicht gewechselt wird: hier Gewichtswechsel auf 2 und Marke auf 5. Die drei letzten Gehschritte stammen von Metacaraibica.",
+["1 er macht links einen kurzen Schritt vor und sie zurück; 2 er verlagert das Gewicht nach rechts und dreht den Oberkörper nach rechts","3 er geht rückwärts und sie vorwärts an seiner rechten Seite; 4 sie kreuzt vorn und sie stehen gegenüber; 5 Marke","6, 7 er geht vorwärts und sie rückwärts; 8 Marke"]],
+["Das Komma: Richtungswechsel am Platz. Seine Brust dreht nach links, er setzt den linken Fuß am Platz und das ganze Paar dreht eine Viertelumdrehung; er geht mit einem Seitschritt nach rechts und einer Marke hinaus. Hier sind vier aneinandergereiht, bis zur ganzen Drehung.",
+"Dass es ein Pivot zum Richtungswechsel ist, sagen fünf Quellen, aber die Füße des Herrn beschreibt nur Jonny Garcia genau (Aprende Kizomba wiederholt fast seinen Text). Die Füße der Dame beschreibt keine Quelle: hier spiegelbildlich, das ist Interpretation. Udansa lehrt sie mit gegangenem Eingang.",
+["1 seine Brust leitet die Linksdrehung ein; 2 er setzt links am Platz und sie vollenden die Vierteldrehung; 3 Seitschritt nach rechts; 4 Marke","Zweite Vierteldrehung","Dritte Vierteldrehung","Letztes Viertel: zurück zur Ausgangsrichtung"]],
+["Stern nach rechts: ein Basic 3 mit Vierteldrehung. Er geht zwei Schritte vor; beim dritten tritt er am Platz, während die Brust nach rechts dreht und das Paar 90° dreht, und geht rückwärts zurück. Vier hintereinander zeichnen den Stern.",
+"Die Füße des Herrn stammen von Jonny Garcia und passen zu Aprende Kizomba (Drehung im Uhrzeigersinn auf dem linken Bein, auf ungerader Zählzeit), wobei dort die Drehung im Rückwärtsschritt und nicht am Platz erfolgt. Die Füße der Dame sind in keiner Quelle beschrieben: aus Basic 3 abgeleitet, das ist Interpretation.",
+["1, 2 er geht vorwärts; 3 tritt am Platz und das Paar dreht ein Viertel nach rechts; 4 rechts zurück; 5 Marke","6, 7 geht weiter rückwärts; 8 Marke","Zweite Spitze","Dritte Spitze","Vierte Spitze: zurück zum Anfang"]]);
+TR.pl.push(["Krok podstawowy w miejscu: ciężar przechodzi powoli z jednej stopy na drugą bez przemieszczania się, jedna zmiana na dwa liczenia. Zamknięte objęcie, klatka przy klatce, miękkie kolana. On zaczyna lewą, ona prawą.",
+"Źródła są zgodne co do tego, czym jest: zmiana ciężaru w miejscu, partner zaczyna lewą. Tempo różni się między szkołami: tu wersja wolna, najczęstsza (jedna zmiana na dwa liczenia); inne zmieniają na każde liczenie. W kizombie nazwy «podstawowy 1, 2 i 3» nie są ujednolicone.",
+["1-2 ciężar na jego lewą i jej prawą stopę; 3-4 na drugą stopę","5-6 i 7-8 tak samo"]],
+["Krok w bok: krok w bok, a druga stopa dostawia się obok bez ciężaru (marka); potem w drugą stronę. Krok nie jest szerszy niż biodra.",
+"IASO, Aprende Kizomba, Jonny Garcia i Udansa są zgodne w krótkiej wersji na cztery liczenia. Jest też długa na osiem: krok, dostaw, krok i marka.",
+["1 on otwiera lewą w bok; 2 marka prawą; 3 otwiera prawą; 4 marka lewą. Ona lustrzanie","5 do 8 powtórzenie"]],
+["Chodzenie w przód i w tył: trzy kroki i marka. On idzie do przodu zaczynając lewą, ona cofa się prawą; z powrotem on zaczyna prawą. Najpierw rusza klatka, potem staje stopa.",
+"Budowa (trzy kroki i zamknięcie) oraz stopa początkowa zgadzają się we wszystkich źródłach. Czwarte liczenie bywa różne: tu marka na 4 i 8 (Udansa), co mieści się w ośmiu liczeniach; inne szkoły dostawiają bez ciężaru i powtarzają stopę albo dodają synkopę.",
+["1, 2, 3 on idzie do przodu (lewa, prawa, lewa), a ona się cofa; 4 marka","5, 6, 7 on się cofa (prawa, lewa, prawa), a ona idzie do przodu; 8 marka"]],
+["Wyjście partnera: on schodzi z linii w lewo i przez chwilę idzie obok niej, gdy ona się cofa; krzyżuje i krokiem w bok znów staje naprzeciw. Objęcia się nie puszcza.",
+"Jonny Garcia i Udansa zgadzają się krok po kroku w pięciu liczeniach; Metacaraibica kończy krokiem podstawowym 3 w tył, co tu dopełnia ósemkę. Żadne źródło nie podaje, o ile obracają się tułowia, gdy idą obok siebie.",
+["1 on stawia lewą po skosie w przód; 2 prawą, już obok niej; 3 krzyżuje lewą z przodu. Ona robi trzy kroki w tył","4 krok w bok w jego prawo, znów naprzeciw; 5 marka","6, 7 on się cofa, a ona idzie do przodu; 8 marka"]],
+["Wyjście partnerki: on zatrzymuje ruch do przodu, obraca tułów w prawo i cofa się; ona wychodzi po jego prawej stronie, idzie tym torem i krzyżuje, by znów stanąć naprzeciw. Objęcie się rozluźnia, ale nie puszcza.",
+"Długość (pięć liczeń), strona wyjścia i tor zgadzają się u Jonny'ego Garcii, w Udansa, Metacaraibica i La Kizomba. Dwa źródła podające stopy różnią się tym, czy na 2 i 5 jest krok, czy tylko zmiana ciężaru: tu zmiana ciężaru na 2 i marka na 5. Trzy ostatnie liczenia marszu pochodzą z Metacaraibica.",
+["1 on robi krótki krok lewą w przód, a ona w tył; 2 on przenosi ciężar na prawą i obraca tułów w prawo","3 on się cofa, a ona idzie do przodu po jego prawej stronie; 4 ona krzyżuje z przodu i stają naprzeciw; 5 marka","6, 7 on idzie do przodu, a ona się cofa; 8 marka"]],
+["Przecinek: zmiana kierunku w miejscu. Jego klatka obraca się w lewo, stawia lewą w miejscu i cała para robi ćwierć obrotu; wychodzi krokiem w bok w prawo i marką. Tu połączono cztery, aż do pełnego obrotu.",
+"Że jest to piwot do zmiany kierunku, mówi pięć źródeł, ale stopy partnera opisuje dokładnie tylko Jonny Garcia (Aprende Kizomba prawie powtarza jego tekst). Stóp partnerki nie opisuje żadne: tu są lustrzane i to jest interpretacja. Udansa uczy jej z wejściem z marszu.",
+["1 jego klatka zaczyna obrót w lewo; 2 stawia lewą w miejscu i kończą ćwierć obrotu; 3 krok w bok w prawo; 4 marka","Druga ćwiartka","Trzecia ćwiartka","Ostatnia ćwiartka: wracają do kierunku początkowego"]],
+["Gwiazda w prawo: krok podstawowy 3 z ćwierć obrotem. On robi dwa kroki w przód; na trzecim staje w miejscu, klatka obraca się w prawo i para obraca się o 90°, po czym wraca tyłem. Cztery pod rząd rysują gwiazdę.",
+"Stopy partnera pochodzą od Jonny'ego Garcii i zgadzają się z Aprende Kizomba (obrót zgodnie z zegarem na lewej nodze, na nieparzyste liczenie), choć tam obrót robi się w kroku w tył, a nie w miejscu. Stóp partnerki nie opisuje żadne źródło: wyprowadzone z kroku 3, to interpretacja.",
+["1, 2 on idzie do przodu; 3 staje w miejscu i para robi ćwierć obrotu w prawo; 4 cofa prawą; 5 marka","6, 7 dalej się cofa; 8 marka","Drugie ramię","Trzecie ramię","Czwarte ramię: wracają na początek"]]);
+TR.it.push(["Il base sul posto: il peso passa da un piede all'altro senza spostarsi, lento, un cambio ogni due tempi. Abbraccio chiuso, petto contro petto, ginocchia morbide. Lui comincia con il sinistro e lei con il destro.",
+"Le fonti concordano su che cos'è: cambio di peso sul posto, lui con il sinistro. La velocità cambia da scuola a scuola: qui la versione lenta, la più diffusa (un cambio ogni due tempi); altre cambiano a ogni tempo. Nella kizomba i nomi «base 1, 2 e 3» non sono standardizzati.",
+["1-2 peso sul piede sinistro di lui e sul destro di lei; 3-4 sull'altro piede","5-6 e 7-8, lo stesso"]],
+["Passo laterale: un passo di lato e l'altro piede si chiude accanto senza peso (la marca); poi dall'altra parte. Il passo non supera la larghezza dei fianchi.",
+"IASO, Aprende Kizomba, Jonny Garcia e Udansa concordano sulla versione corta di quattro tempi. Ne esiste una lunga di otto: passo, chiude, passo e marca.",
+["1 lui apre il sinistro di lato; 2 marca con il destro; 3 apre il destro; 4 marca con il sinistro. Lei a specchio","5-8 si ripete"]],
+["Camminare avanti e indietro: tre passi e una marca. Lui avanza cominciando con il sinistro e lei indietreggia con il destro; al ritorno lui comincia con il destro. Prima avanza il petto, poi appoggia il piede.",
+"La struttura (tre passi e una chiusura) e il piede di partenza coincidono in tutte le fonti. Il quarto tempo cambia: qui la marca sul 4 e sull'8 (Udansa), che sta in otto tempi; altre scuole chiudono senza peso e ripetono il piede, oppure mettono un contrattempo.",
+["1, 2, 3 lui avanza (sinistro, destro, sinistro) e lei indietreggia; 4 marca","5, 6, 7 lui indietreggia (destro, sinistro, destro) e lei avanza; 8 marca"]],
+["L'uscita dell'uomo: lui esce dalla linea alla sua sinistra e cammina un momento accanto a lei mentre lei indietreggia; incrocia e torna di fronte con un passo laterale. L'abbraccio non si scioglie.",
+"Jonny Garcia e Udansa coincidono passo per passo nei cinque tempi; Metacaraibica la chiude con il base 3 all'indietro, che qui completa l'otto. Nessuna fonte dice di quanto ruotano i busti quando sono fianco a fianco.",
+["1 lui avanza il sinistro in diagonale; 2 il destro, ormai accanto a lei; 3 incrocia il sinistro davanti. Lei fa tre passi indietro","4 passo laterale alla destra di lui, di nuovo di fronte; 5 marca","6, 7 lui indietreggia e lei avanza; 8 marca"]],
+["L'uscita della donna: lui frena l'avanzata, ruota il busto alla sua destra e indietreggia; lei esce alla destra di lui, avanza su quella corsia e incrocia per tornare di fronte. L'abbraccio si rilassa senza sciogliersi.",
+"Durata (cinque tempi), lato di uscita e traiettoria coincidono in Jonny Garcia, Udansa, Metacaraibica e La Kizomba. Le due fonti che danno i piedi differiscono sul 2 e sul 5, se si appoggia o si cambia solo il peso: qui cambio di peso sul 2 e marca sul 5. I tre tempi finali camminati vengono da Metacaraibica.",
+["1 lui fa un passo corto avanti con il sinistro e lei indietro; 2 lui porta il peso sul destro e ruota il busto alla sua destra","3 lui indietreggia e lei avanza alla destra di lui; 4 lei incrocia davanti e sono di fronte; 5 marca","6, 7 lui avanza e lei indietreggia; 8 marca"]],
+["La virgola: cambio di direzione sul posto. Il petto di lui ruota a sinistra, appoggia il sinistro sul posto e tutta la coppia fa un quarto di giro; esce con un passo laterale a destra e marca. Qui se ne concatenano quattro, fino al giro completo.",
+"Che sia un pivot per cambiare direzione lo dicono cinque fonti, ma i piedi di lui li dettaglia solo Jonny Garcia (Aprende Kizomba ne ripete quasi il testo). I piedi di lei non li descrive nessuna: qui sono a specchio, ed è un'interpretazione. Udansa la insegna con un'entrata camminata.",
+["1 il petto di lui avvia il giro a sinistra; 2 appoggia il sinistro sul posto e completano il quarto di giro; 3 passo laterale a destra; 4 marca","Secondo quarto di giro","Terzo quarto di giro","Ultimo quarto: tornano al fronte iniziale"]],
+["Stella a destra: un base 3 con un quarto di giro. Lui avanza di due passi; al terzo appoggia sul posto mentre il petto ruota a destra e la coppia gira di 90°, e torna camminando all'indietro. Quattro di seguito disegnano la stella.",
+"I piedi di lui vengono da Jonny Garcia e tornano con Aprende Kizomba (giro orario sulla gamba sinistra, su un tempo dispari), anche se lì il giro si fa indietreggiando e non sul posto. I piedi di lei non sono descritti in nessuna fonte: sono dedotti dal base 3, ed è un'interpretazione.",
+["1, 2 lui avanza; 3 appoggia sul posto e la coppia fa un quarto di giro a destra; 4 indietreggia con il destro; 5 marca","6, 7 continua a indietreggiare; 8 marca","Seconda punta","Terza punta","Quarta punta: tornano all'inizio"]]);
+
 const U=()=>UI[lang],tx=(f,k)=>lang==='es'?f[k]:TR[lang][(f.base||f).oi][k==='d'?0:1],pht0=(f,i)=>lang==='es'?f.ph[i][2]:TR[lang][(f.base||f).oi][2][i],inPh=(l,p)=>(l||[]).some(w=>w[0]>=p[0]-.5&&w[0]<p[1]),
   pht=(f,i)=>{if(!f.base)return pht0(f,i);const p=f.ph[i],u=U();return inPh(f.waves,p)?u.shw[f.waves.find(w=>w[0]>=p[0]-.5&&w[0]<p[1])[2]]:inPh(f.ws,p)?u.shf:inPh(f.hips,p)?pht0(f,i):u.shb};
 const BEAT=.5;let fi=clamp(store.get('fig',1),0,FIGS.length-1),speed=store.get('speed',.7),playing=true,lastBeat=-1,ac=null,snd=4;
@@ -1022,23 +1157,25 @@ function shadow(f){const HL=['p',-.17,1,.04],HR=['p',.17,1,.04],hl=['l',-.17,1,.
   return Object.assign({},f,{base:f,par:1,view:1,keys:f.keys.map(k=>K(k.c,[-.1,-.22,90,HL,HR,k.L[5]||0],[.1,0,90,hl,hr,k.F[5]||0],['LL','RR'])),waves:(f.waves||[]).map(w=>[w[0],w[1],w[2],.8]),ws:(f.ws||[]).map(w=>[w[0],w[1],1,w[3]||0,1])})}
 let sombra=false;
 /* primero las figuras en verde (las fuentes coinciden), luego las probables y al final las interpretaciones; dentro de cada grupo se conserva el orden de la clase */
-FIGS.forEach((f,i)=>f.oi=i);FIGS.sort((a,b)=>({std:0,prob:1,int:2})[a.c]-({std:0,prob:1,int:2})[b.c]||a.oi-b.oi);
+const GR=f=>f.kz?'k':f.st?'s':'b',GO={b:0,s:1,k:2},GN={b:{es:'Bachata sensual',en:'Sensual bachata',de:'Bachata sensual',pl:'Bachata sensual',it:'Bachata sensual'},s:{es:'Salsa'},k:{es:'Kizomba'}},gname=g=>GN[g][lang]||GN[g].es,gtag=f=>GR(f)==='b'?'':' <em class="tag">'+(f.kz?'kizomba':'salsa')+'</em>';
+FIGS.forEach((f,i)=>f.oi=i);FIGS.sort((a,b)=>GO[GR(a)]-GO[GR(b)]||({std:0,prob:1,int:2})[a.c]-({std:0,prob:1,int:2})[b.c]||a.oi-b.oi);
 /* arranque: siempre el paso Madrid, en marcha y con la primera bachata (suena al primer toque, que es cuando el navegador lo permite) */
 fi=Math.max(0,FIGS.findIndex(f=>/Madrid/.test(f.nm)));
 FIGS.forEach(f=>{prep(f);if(f.sh){f.alt=shadow(f);prep(f.alt)}});
 function ctrStep(){const e=$('steps').querySelector('[aria-current=true]'),p=$('steps');if(e&&p.scrollWidth>p.clientWidth)p.scrollLeft=e.offsetLeft-p.offsetLeft-(p.clientWidth-e.offsetWidth)/2}
-function steps(){$('steps').innerHTML=FIGS.map((f,i)=>`<button type="button" data-i="${i}"><span>${f.nm}${f.st?' <em class="tag">salsa</em>':''}</span><small>${f.n} ${U().t}</small><i class="dot c-${f.c}" title="${U().cert[f.c]}"></i></button>`).join('')}
+function steps(){let g='';$('steps').innerHTML=FIGS.map((f,i)=>`${GR(f)!==g?`<h3 class="grp">${gname(g=GR(f))}</h3>`:''}<button type="button" data-i="${i}"><span>${f.nm}</span><small>${f.n} ${U().t}</small><i class="dot c-${f.c}" title="${U().cert[f.c]}"></i></button>`).join('')}
 function setLang(l){lang=l;store.set('lang',l);const u=U();document.documentElement.lang=l;document.title=u.h1;$('h1').textContent=u.h1;$('intro').innerHTML=u.intro+' '+u.leg;
   $('prev').textContent=u.prev;$('next').textContent=u.next;$('prev').title=u.prev;$('next').title=u.next;$('lspeed').textContent=u.speed;$('lcam').textContent=u.cam;$('lpos').textContent=u.pos;document.querySelectorAll('#pos button').forEach((b,i)=>b.textContent=u.poss[i]);$('breal').textContent=u.real;$('pfig').textContent=u.pfig;$('nfig').textContent=u.nfig;
   document.querySelectorAll('#views button').forEach((b,i)=>b.textContent=u.views[i]);document.querySelectorAll('#key span').forEach((e,i)=>e.lastChild.textContent=u.key[i]);
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));$('langs').setAttribute('aria-label',u.lang);$('steps').setAttribute('aria-label',u.steps);$('scrub').setAttribute('aria-label',u.scrub);cv.setAttribute('aria-label',u.canvas);
   $('hint').textContent=({es:'↻ Arrastra para girar la vista',en:'↻ Drag to turn the view',de:'↻ Ziehen, um die Ansicht zu drehen',pl:'↻ Przeciągnij, aby obrócić widok',it:'↻ Trascina per ruotare la vista'})[l];steps();sndLabel();setPlay(playing);if(fig){const k=t;pick(fi);t=k;ui();draw()}}
-function beatLabel(i){const b=i%8;return`<span>${b+1}</span>${(b===3||b===7)&&!(fig&&fig.st)?'<i>tap</i>':'<i>&nbsp;</i>'}`}
+function beatLabel(i){const b=i%8;return`<span>${b+1}</span>${fig&&!fig.st&&stepInfo('L',i,fig).tap?'<i>'+(fig.kz?'marca':'tap')+'</i>':'<i>&nbsp;</i>'}`}
 function pick(i){fi=(i+FIGS.length)%FIGS.length;fig=FIGS[fi];const hasAlt=!!fig.alt;if(sombra&&hasAlt)fig=fig.alt;
   document.querySelectorAll('#pos button').forEach(b=>{b.disabled=!hasAlt;b.setAttribute('aria-pressed',String((+b.dataset.p===1)===!!fig.par))});t=0;lastBeat=-1;store.set('fig',fi);
+  if(snd>3&&mg(snd-4)!==fg()){if(fig.kz){sndB=snd;snd=4+MUS.findIndex(m=>m[6]==='k')}else snd=sndB||4;sndLabel();mus()}else if(au)mus();
   const c=$('counts');c.style.setProperty('--n',fig.n);c.innerHTML=Array.from({length:fig.n},(_,i)=>{const ph=fig.ph.findIndex(p=>i>=p[0]&&i<p[1]);return`<button type="button" data-b="${i}" class="${ph%2?'alt':''}${i%8===0&&i?' blk':''}" aria-label="${U().count} ${i%8+1}">${beatLabel(i)}</button>`}).join('');
   document.querySelectorAll('#steps button').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.i===fi)));ctrStep();
-  $('hname').innerHTML=fig.nm+(fig.st?' <em class="tag">salsa</em>':'');$('iname').innerHTML=$('hname').innerHTML;$('idesc').textContent=fig.base?U().shd:tx(fig,'d');$('iconv').textContent=tx(fig,'v');$('isrc').innerHTML=fig.src.length?U().src+fig.src.map(k=>SRC[k][1]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:U().clase).join(' · '):U().nosrc;
+  $('hname').innerHTML=fig.nm+gtag(fig);$('iname').innerHTML=$('hname').innerHTML;$('idesc').textContent=fig.base?U().shd:tx(fig,'d');$('iconv').textContent=tx(fig,'v');$('isrc').innerHTML=fig.src.length?U().src+fig.src.map(k=>SRC[k][1]?`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`:U().clase).join(' · '):U().nosrc;
   $('ibadge').innerHTML=`<i class="dot c-${fig.c}" style="margin:0"></i>${U().cert[fig.c]}`;
   $('iph').innerHTML=fig.ph.map((p,i)=>`<li><b>${p[0]+1}–${p[1]}</b><span>${pht(fig,i)}</span></li>`).join('');
   $('scrub').max=fig.n;if(fig.view!==undefined)setView(fig.view);const m=frame(fig,0).S;cx=(m.L.pel[0]+m.F.pel[0])/2;cz=(m.L.pel[2]+m.F.pel[2])/2;ui()}
@@ -1046,7 +1183,7 @@ function ui(){const b=clamp(Math.floor(t-1e-6),0,fig.n-1),cur=t<=1e-6?-1:b;
   document.querySelectorAll('#counts button').forEach((e,i)=>e.classList.toggle('on',i===cur));
   const bb=Math.max(cur,0),ph=fig.ph.find(p=>bb>=p[0]&&bb<p[1])||fig.ph[fig.ph.length-1];$('hph').textContent=`${ph[0]+1}–${ph[1]} · ${pht(fig,fig.ph.indexOf(ph))}`;
   document.querySelectorAll('#iph li').forEach((e,i)=>e.classList.toggle('on',fig.ph[i]===ph));
-  $('hbeat').innerHTML=cur<0?'':`${cur%8+1}<span>${(cur%8===3||cur%8===7)&&!fig.st?'tap':U().of(cur+1,fig.n)}</span>`;
+  $('hbeat').innerHTML=cur<0?'':`${cur%8+1}<span>${!fig.st&&stepInfo('L',cur,fig).tap?(fig.kz?'marca':'tap'):U().of(cur+1,fig.n)}</span>`;
   $('scrub').value=t}
 let nz=null;
 function drum(f,vol,dur,slap){const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.7,n);o.frequency.exponentialRampToValueAtTime(f,n+.035);
@@ -1054,8 +1191,8 @@ function drum(f,vol,dur,slap){const n=ac.currentTime,o=ac.createOscillator(),g=a
   if(!nz){nz=ac.createBuffer(1,ac.sampleRate*.05,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}
   const b=ac.createBufferSource(),bp=ac.createBiquadFilter(),bg=ac.createGain();b.buffer=nz;bp.type='bandpass';bp.frequency.value=f*(slap?6:3.5);bp.Q.value=1.2;bg.gain.value=vol*(slap?.9:.35);b.connect(bp).connect(bg).connect(ac.destination);b.start(n)}
 /* hb = medio tiempo. Clic: un pitido por tiempo. Bongó: martillo de corcheas, hembra grave en el 1 y el 5, golpe seco en el tap */
-function click(hb){if(!ac||!snd||snd>3)return;const off=hb%2,m=(hb>>1)%8;
-  if(snd===1){if(off)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=m===3||m===7?620:m===0?1500:1000;g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.06);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.07);return}
+function click(hb){if(!ac||!snd||(snd>3&&!(kzMiss&&mg(snd-4))))return;const off=hb%2,m=(hb>>1)%8;
+  if(snd===1||snd>3){if(off)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=m===3||m===7?620:m===0?1500:1000;g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.06);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.07);return}
   const tr=snd===3,v=tr?.6:1;
   if(off)drum(430,.1*v,.09,false);else if(m===3||m===7)drum(520,.5*v,.13,true);else if(m===0||m===4)drum(250,.55*v,.22,false);else drum(390,.36*v,.14,false);
   if(tr)track(hb)}
@@ -1064,24 +1201,30 @@ const CH=[[110,[220,261.63,329.63,440]],[98,[196,246.94,293.66,392]],[87.31,[174
 function tone(f,vol,dur,type,when,cut){const n=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type=type;o.frequency.value=f;lp.type='lowpass';lp.frequency.setValueAtTime(cut*3,n);lp.frequency.exponentialRampToValueAtTime(cut,n+dur*.6);
   g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+.006);g.gain.exponentialRampToValueAtTime(.0008,n+dur);o.connect(lp).connect(g).connect(ac.destination);o.start(n);o.stop(n+dur+.03)}
 function guira(vol,when){const b=ac.createBufferSource(),hp=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime+(when||0);b.buffer=nz;hp.type='highpass';hp.frequency.value=6500;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.045);b.connect(hp).connect(g).connect(ac.destination);b.start(n)}
-function track(hb){const beat=hb>>1,off=hb%2,bar=Math.floor(beat/4)%4,[bass,nt]=CH[bar],q=60/(130*speed)/4,b4=beat%4;
+function track(hb){const beat=hb>>1,off=hb%2,bar=Math.floor(beat/4)%4,[bass,nt]=CH[bar],q=60/(TB()*speed)/4,b4=beat%4;
   guira(off?.05:.09,0);guira(.035,q);
   tone(nt[ARP[hb%8]]*2,.07,.32,'triangle',0,1800);if(!off&&b4===0)tone(nt[0]*2,.05,.5,'sawtooth',0,900);
   if(!off&&b4===0)tone(bass,.3,.42,'triangle',0,420);else if(!off&&b4===2)tone(bass*1.5,.24,.3,'triangle',0,420);else if(!off&&b4===3)tone(bass,.24,.3,'triangle',0,420)}
 /* bachatas reales de Pixabay (licencia de contenido de Pixabay: uso libre, sin atribución obligatoria). [título, autor, archivo, pulsos por minuto, segundo en que cae un «1», ficha]; tempo y fase medidos sobre el archivo */
-const MUS=[['Bachata Street','miguelbono','musica/bachata-street.mp3',130.008,3.589,'https://pixabay.com/music/acoustic-group-bachata-street-381811/'],['Bachata','Elijah_K','musica/bachata-elijah.mp3',120.001,.056,'https://pixabay.com/music/upbeat-bachata-286983/'],['Beat de bachata guaracha','flakitoprod','musica/beat-guaracha.mp3',121.079,.763,'https://pixabay.com/music/folk-beat-de-bachata-guaracha-free-371858/']];
+const TB=()=>fig&&fig.kz?100:130;
+const MUS=[['Bachata Street','miguelbono','musica/bachata-street.mp3',130.008,3.589,'https://pixabay.com/music/acoustic-group-bachata-street-381811/'],['Bachata','Elijah_K','musica/bachata-elijah.mp3',120.001,.056,'https://pixabay.com/music/upbeat-bachata-286983/'],['Beat de bachata guaracha','flakitoprod','musica/beat-guaracha.mp3',121.079,.763,'https://pixabay.com/music/folk-beat-de-bachata-guaracha-free-371858/'],
+/* kizomba: la canción la puso Ricardo y es comercial, así que el archivo se queda en su equipo (musica_local) y no se sube; en la web se puede cargar desde el dispositivo */
+['Última','Manakiz','musica_local/kizomba.mp3',100.018,9.346,'https://www.youtube.com/watch?v=ukvsUZbR53w','k']];
+let sndB=0,kzMiss=false;const mg=i=>(MUS[i]&&MUS[i][6])||'',fg=()=>fig&&fig.kz?'k':'';
+const MISS={es:['no va incluida en la web.','Cargar el archivo desde este dispositivo'],en:['is not included on the website.','Load the file from this device'],de:['ist auf der Website nicht enthalten.','Datei von diesem Gerät laden'],pl:['nie jest dołączona do strony.','Wczytaj plik z tego urządzenia'],it:['non è inclusa nel sito.','Carica il file da questo dispositivo']};
 let au=null,auI=-1,auSeek=0,auOff=0;
 /* la pista suena a la velocidad elegida (se estira sin cambiar el tono) y se para con la animación */
 function mus(){const i=snd-4;if(i<0||!playing){if(au)au.pause();return}
-  const m=MUS[i];if(auI!==i){if(au)au.pause();au=new Audio(m[2]);au.loop=true;au.preload='auto';auI=i}
-  au.playbackRate=speed*130/m[3];if(au.paused)au.play().catch(()=>{})}
+  const m=MUS[i];if(auI!==i){if(au)au.pause();au=new Audio(m[2]);au.loop=true;au.preload='auto';auI=i;if(m[6])au.onerror=()=>{kzMiss=true;sndLabel()}}
+  au.playbackRate=speed*TB()/m[3];if(au.paused)au.play().catch(()=>{})}
 /* la música manda: si el «1» de la figura no coincide con un «1» de la pista, se salta la pista al compás más cercano; si coincide, el tiempo de la animación se toma del audio */
 function musSync(){const m=MUS[snd-4];if(!m||!au||au.paused||au.readyState<2||au.seeking)return false;
   const p=60/m[3],err=(((t-BEAT+auOff-(au.currentTime-m[4])/p)%8)+12)%8-4;
   if(Math.abs(err)>.15){const now=performance.now();if(now-auSeek>1500){auSeek=now;let g=au.currentTime+err*p;const d=au.duration||1e9;if(g<0)g+=8*p;if(g>d-1)g-=8*p*Math.ceil((g-d+1)/(8*p));try{au.currentTime=Math.max(0,g)}catch(e){}}return false}
   t-=err;return true}
 function sndLabel(){const m=MUS[snd-4];$('snd').textContent=m?U().snd[0].split(':')[0]+': ♪ '+m[0]:U().snd[snd];$('snd').setAttribute('aria-pressed',String(snd>0));
-  $('imus').hidden=!m;if(m)$('imus').innerHTML=({es:'Música',en:'Music',de:'Musik',pl:'Muzyka',it:'Musica'})[lang]+': <a href="'+m[5]+'" target="_blank" rel="noopener">«'+m[0]+'»</a>, '+m[1]+' (Pixabay)'}
+  $('imus').hidden=!m;if(m)$('imus').innerHTML=({es:'Música',en:'Music',de:'Musik',pl:'Muzyka',it:'Musica'})[lang]+': <a href="'+m[5]+'" target="_blank" rel="noopener">«'+m[0]+'»</a>, '+m[1]+(m[6]?'':' (Pixabay)');
+  if(m&&m[6]&&kzMiss){$('imus').innerHTML='«'+m[0]+'», '+m[1]+' '+MISS[lang][0]+' <label class="lnk" style="text-decoration:underline;cursor:pointer">'+MISS[lang][1]+'<input type="file" accept="audio/*" hidden></label>';$('imus').querySelector('input').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;m[2]=URL.createObjectURL(f);kzMiss=false;auI=-1;sndLabel();mus()})}}
 function setPlay(p){playing=p;$('play').textContent=p?U().pause:U().play;mus()}
 function setSpeed(v){speed=v;store.set('speed',v);document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===v)));mus()}
 function setView(i){cam.az=VIEWS[i][0];cam.el=VIEWS[i][1];document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===i)));draw()}
@@ -1099,7 +1242,7 @@ $('pfig').addEventListener('click',()=>{pick(fi-1);draw()});$('nfig').addEventLi
 /* el clic del ritmo viene activado; el navegador solo deja sonar tras el primer toque o tecla, así que el audio se arranca ahí */
 const wake=()=>{mus();if(snd&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){snd=0;sndLabel()}}if(ac&&ac.state==='suspended')ac.resume()};
 for(const ev of ['pointerdown','keydown','touchstart'])window.addEventListener(ev,wake,{passive:true});
-$('snd').addEventListener('click',()=>{snd=(snd+1)%(4+MUS.length);if(snd&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){snd=0}}if(ac&&ac.state==='suspended')ac.resume();sndLabel();mus()});
+$('snd').addEventListener('click',()=>{do{snd=(snd+1)%(4+MUS.length)}while(snd>3&&mg(snd-4)!==fg());if(snd&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){snd=0}}if(ac&&ac.state==='suspended')ac.resume();sndLabel();mus()});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
@@ -1108,7 +1251,7 @@ const endDrag=()=>{drag=null};cv.addEventListener('pointerup',endDrag);cv.addEve
 const ro=new ResizeObserver(size);ro.observe(stage);
 let prevT=performance.now();
 function loop(now){const dt=Math.min(.1,(now-prevT)/1000);prevT=now;
-  if(playing&&fig){if(!(snd>3&&musSync()))t+=dt*speed*130/60;if(t>=fig.n){t=0;lastBeat=-1;auOff=(auOff+fig.n)%8}const b=Math.floor((t+8-BEAT)*2);if(b!==lastBeat){lastBeat=b;click(b)}ui()}
+  if(playing&&fig){if(!(snd>3&&musSync()))t+=dt*speed*TB()/60;if(t>=fig.n){t=0;lastBeat=-1;auOff=(auOff+fig.n)%8}const b=Math.floor((t+8-BEAT)*2);if(b!==lastBeat){lastBeat=b;click(b)}ui()}
   if(fig){const S=draw();if(S){const mx=(S.L.pel[0]+S.F.pel[0])/2,mz=(S.L.pel[2]+S.F.pel[2])/2,j=Math.hypot(mx-cx,mz-cz)>.8?1:.08;cx=mix(cx,mx,j);cz=mix(cz,mz,j)}}
   requestAnimationFrame(loop)}
 $('intro').addEventListener('click',()=>$('intro').classList.toggle('open'));
