@@ -199,7 +199,7 @@ const CWL=(lo=0)=>[-.2,0,90,'cl',['p',-.16,1.2,-.01],lo],CWF=(lo=0)=>[.2,0,-90,'
 const H2=['LR','RL'];
 const O2L=(x=0)=>[-.36+x,0,90,'h','h'],O2F=(x=0,y=-90)=>[.36+x,0,y,'h','h'];
 const WA=['p',-.05,1.1,.22],WB=['p',.12,1,.18],wa=['l',-.05,1.1,.22],wb=['l',.12,1,.18];
-const WRL=(x=0)=>[-.36+x,0,90,WA,WB],WRF=(x=0)=>[-.38+x,.34,90,wb,wa];
+const WRL=(x=0)=>[-.36+x,0,90,WA,WB],WRF=(x=0)=>[-.22+x,.27,90,wb,wa];
 const PV=[-.37,-.25],rotP=(a,P,ph)=>{const vx=a[0]-P[0],vz=a[1]-P[1],r=Math.hypot(vx,vz),al=Math.atan2(vx,vz)+ph*D;return[P[0]+r*Math.sin(al),P[1]+r*Math.cos(al),a[2]+ph,...a.slice(3)]};
 const XR=['l',-.04,1.14,.34],XL=['l',.04,.98,.34];
 
@@ -224,8 +224,8 @@ function s72(){return[...setenta().slice(0,6),K(9,[-.22,0,90,'uh',HB],[.22,0,-33
 function setenta(){
   const ks=[K(0,O2L(),O2F(),H2),K(4,O2L(),O2F(),H2),
   K(5,[-.3,0,90,'uh','h'],[.3,0,-210,'h','u'],H2),K(6,[-.22,0,90,'uh',HB],[.22,0,-330,'bk','u'],H2),
-  K(7,[-.16,0,90,'h',HB],[.16,0,-450,'bk','h'],H2),K(8,[-.16,0,90,'h',HB],[.16,0,-450,'bk','h'],H2)];
-  ks.push(K(12,[-.16,0,90,'h',HB],[.16,0,-450,'bk','h'],H2),K(13,[-.22,0,90,'uh',HB],[.22,0,-330,'bk','u'],H2),K(14,[-.3,0,90,'uh','h'],[.3,0,-210,'h','u'],H2),K(15,O2L(),O2F(),H2),K(16,O2L(),O2F(),H2));
+  K(7,[-.2,0,90,'h',HB],[.2,0,-450,'bk','h'],H2),K(8,[-.2,0,90,'h',HB],[.2,0,-450,'bk','h'],H2)];
+  ks.push(K(12,[-.2,0,90,'h',HB],[.2,0,-450,'bk','h'],H2),K(13,[-.22,0,90,'uh',HB],[.22,0,-330,'bk','u'],H2),K(14,[-.3,0,90,'uh','h'],[.3,0,-210,'h','u'],H2),K(15,O2L(),O2F(),H2),K(16,O2L(),O2F(),H2));
   return ks;
 }
 /* Sombrero (ruedawiki, danceintime, wikibooks-de/en): ella acaba al lado derecho del chico y los brazos pasan por encima
@@ -550,7 +550,7 @@ it:{h1:"Passi di bachata sensual",leg:"Sul pavimento, l'<b>alone</b> indica il p
  src:"Fonti: ",nosrc:"Nessuna fonte",clase:"la tua lezione",of:(a,n)=>`tempo ${a} di ${n}`,L:"Lui",F:"Lei",t:"t.",lang:"Lingua",count:"Tempo",steps:"Figure",scrub:"Posizione nella figura",canvas:"Animazione della figura"}};
 
 /* ---------- rig ---------- */
-const LOC={d:[.23,.9,.1],h:[.17,1.02,.34],ho:[.16,1.12,.5],u:[.05,1.92,.08],uh:[.07,1.84,.26],hat:[.1,1.56,-.1],bk:[-.05,1,-.2],out:[.62,1.42,.1],cl:[.3,1.42,.22]};
+const LOC={d:[.23,.9,.1],h:[.17,.96,.34],ho:[.16,1.12,.5],u:[.04,1.83,.05],uh:[.07,1.84,.26],hat:[.1,1.56,-.1],bk:[-.05,1,-.2],out:[.62,1.42,.1],cl:[.3,1.42,.22]};
 const PRT={cb:[-.1,1.25,-.12],sh:[-.17,1.4,.03],nk:[0,1.5,-.07]};
 const PU=new Set(['u','uh','hat','nk','out']);
 const toW=(st,v)=>[st.x+st.r[0]*v[0]+st.f[0]*v[2],v[1],st.z+st.r[2]*v[0]+st.f[2]*v[2]];
@@ -563,7 +563,8 @@ function drift(fig,t){const b=Math.floor(t/8),amp=(fig.dr[b]||0)*.27;if(!amp)ret
 function base(fig,who,t){
   const ks=fig.keys;let i=0;while(i<ks.length-2&&t>=ks[i+1].c)i++;
   const A=ks[i],B=ks[i+1],s=ease(clamp((t-A.c)/(B.c-A.c),0,1)),a=A[who],b=B[who],d=drift(fig,t),ax=fig.ax||[0,0,-1];
-  const st={who,k:who==='L'?1:.95,x:mix(a[0],b[0],s)+ax[0]*d,z:mix(a[1],b[1],s)+ax[2]*d,yaw:mix(a[2],b[2],s),low:mix(a[5]||0,b[5]||0,s),A,B,s,a,b};
+  const Z=i>0?ks[i-1]:null,trn=Math.abs(b[2]-a[2])/(B.c-A.c)>=60&&!(Z&&Math.abs(a[2]-Z[who][2])/(A.c-Z.c)>=60),sy=trn?ease(clamp(((t-A.c)/(B.c-A.c)-.25)/.75,0,1)):s;
+  const st={who,k:who==='L'?1:.95,x:mix(a[0],b[0],s)+ax[0]*d,z:mix(a[1],b[1],s)+ax[2]*d,yaw:mix(a[2],b[2],sy),low:mix(a[5]||0,b[5]||0,s),A,B,s,a,b};
   const y=st.yaw*D;st.f=[Math.sin(y),0,Math.cos(y)];st.r=[-Math.cos(y),0,Math.sin(y)];return st}
 const ankle=(st,s,w=.1)=>toW(st,[s*w*st.k,.07*st.k,0]);
 function stillAt(fig,who,t){return ((fig.waves||[]).some(w=>t>=w[0]&&t<=w[1])&&!wOff(fig,who,t))||(fig.hips||[]).some(h=>t>=h[0]&&t<=h[1])||(fig.mv||[]).some(m=>t>=m[0]&&t<=m[1])}
@@ -660,6 +661,8 @@ function weight(fig,who,t){const j=clamp(Math.floor(t),0,fig.n-1),u=clamp(t-j,0,
   return[mix(w[0],.5,sk),mix(w[1],.5,sk)]}
 function target(sp,s,me,pr){
   if(sp==='shs')return add(pr.sh[s>0?0:1],[0,.035*pr.k,0]);
+  /* quien lleva el giro sube la mano hasta encima de la cabeza de la pareja (leído de vídeo), no delante de la suya */
+  if(sp==='uh')return add(toW(pr,[0,1.84*pr.k-pr.low,.04*pr.k]),pr.woff);
   if(typeof sp==='string'){if(LOC[sp]){const p=LOC[sp],fr=sp==='d'?1:sp==='h'||sp==='ho'?.35:0,q=(me.swv||0)*fr;return toW(me,[p[0]*s*me.k+q*.5,p[1]*me.k-me.low+Math.abs(q)*.5,p[2]*me.k-s*q*1.6])}
     const p=PRT[sp];return add(toW(pr,[p[0]*s*pr.k,p[1]*pr.k-pr.low,p[2]*pr.k]),pr.woff)}
   const[tp,x,y,z]=sp,o=tp==='l'?me:pr;return add(toW(o,[x*o.k,y*o.k-o.low,z*o.k]),tp==='p'?pr.woff:[0,0,0])}
@@ -676,9 +679,9 @@ function frame(fig,t){
   for(const who of ['L','F']){const me=S[who],pr=S[who==='L'?'F':'L'];me.tg=[];me.po=[];
     for(let ix=0;ix<2;ix++){const s=ix?1:-1,sa=me.a[3+ix],sb=me.b[3+ix];me.tg[ix]=mix3(target(sa,s,me,pr),target(sb,s,me,pr),me.s);me.po[ix]=pole(me.s<.5?sa:sb,s,me)}}
   const A=S.L.A,B=S.L.B,s=S.L.s,grips=[];
-  for(const h of new Set([...A.h,...B.h])){const w=(A.h.includes(h)?1-s:0)+(B.h.includes(h)?s:0),li=h[0]==='R'?1:0,fi=h[1]==='R'?1:0,av=reach(mix3(S.L.tg[li],S.F.tg[fi],.5),S.L.sh[li],.535*S.L.k,S.F.sh[fi],.535*S.F.k);
+  for(const h of new Set([...A.h,...B.h])){const w=(A.h.includes(h)?1-s:0)+(B.h.includes(h)?s:0),li=h[0]==='R'?1:0,fi=h[1]==='R'?1:0,av=reach(mix3(S.L.tg[li],S.F.tg[fi],.5),S.L.sh[li],.565*S.L.k,S.F.sh[fi],.565*S.F.k);
     S.L.tg[li]=mix3(S.L.tg[li],av,w);S.F.tg[fi]=mix3(S.F.tg[fi],av,w);if(w>.5)grips.push(av)}
-  for(const who of ['L','F']){const me=S[who];me.arm=[0,1].map(ix=>{const dv=sub(me.tg[ix],me.sh[ix]),dl=len(dv),mx=.54*me.k;if(dl>mx)me.tg[ix]=add(me.sh[ix],mul(dv,mx/dl));const r=ik(me.sh[ix],me.tg[ix],.29*me.k,.28*me.k,me.po[ix]);return{el:r[0],hd:r[1]}})}
+  for(const who of ['L','F']){const me=S[who];me.arm=[0,1].map(ix=>{const dv=sub(me.tg[ix],me.sh[ix]),dl=len(dv),mx=.575*me.k;if(dl>mx)me.tg[ix]=add(me.sh[ix],mul(dv,mx/dl));const r=ik(me.sh[ix],me.tg[ix],.305*me.k,.295*me.k,me.po[ix]);return{el:r[0],hd:r[1]}})}
   return{S,grips}}
 
 /* ---------- drawing ---------- */
